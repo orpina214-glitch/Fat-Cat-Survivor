@@ -1391,7 +1391,98 @@
       border-width: 2px;
     }
 
-    /* Studio Splash Screen ("뚱냥게임즈 제작") */
+    /* Scratch-Off Lottery Shop Modal */
+    .lottery-tiers {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 4px 0;
+    }
+    .lottery-tier-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 8px 6px;
+      background: linear-gradient(180deg, #312056, #1d1435);
+      border: 2px solid #f472b6;
+      border-radius: 6px;
+      color: #fff;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.1s, border-color 0.15s, filter 0.15s;
+    }
+    .lottery-tier-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: #fde047;
+      filter: brightness(1.12);
+    }
+    .lottery-tier-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      filter: grayscale(0.5);
+    }
+    .lottery-tier-price { font-size: 14px; font-weight: 900; color: #fde047; }
+    .lottery-tier-prize { font-size: 11px; font-weight: 700; color: #f9a8d4; }
+    .lottery-card-wrap {
+      background: linear-gradient(135deg, #2b1846, #19102c);
+      border: 3px solid #f59e0b;
+      border-radius: 8px;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      box-shadow: inset 0 0 24px rgba(245, 158, 11, 0.18);
+    }
+    .lottery-slots {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+    .scratch-slot {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      border-radius: 8px;
+      border: 3px solid #eab308;
+      background: radial-gradient(circle at 50% 40%, #3b2463, #170e29);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.65);
+    }
+    .scratch-slot.win-glow {
+      border-color: #fde047;
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.85), inset 0 0 16px rgba(250, 204, 21, 0.35);
+      animation: modalPulseGlow 0.9s infinite alternate;
+    }
+    @keyframes modalPulseGlow {
+      from { transform: scale(1); }
+      to { transform: scale(1.04); }
+    }
+    .scratch-sym { font-size: 40px; line-height: 1; }
+    .scratch-lbl { font-size: 11px; font-weight: 800; color: #fde68a; margin-top: 4px; }
+    .scratch-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    @media (max-width: 480px) {
+      .scratch-slot { width: 82px; height: 82px; }
+      .scratch-sym { font-size: 34px; }
+      .lottery-slots { gap: 7px; }
+    }
+
+    /* Studio Splash Screen ("FAT CAT GAMES") */
     #studioSplash {
       position: absolute;
       inset: 0;
@@ -1630,8 +1721,8 @@
   <div id="studioSplash" class="active" title="클릭하여 건너뛰기">
     <div class="splash-inner">
       <div class="splash-paw">🐾</div>
-      <div class="splash-title">뚱냥게임즈 제작</div>
-      <div class="splash-sub">DDUNGNYANG GAMES PRESENTS</div>
+      <div class="splash-title">FAT CAT GAMES</div>
+      <div class="splash-sub">PRESENTS</div>
     </div>
   </div>
 
@@ -1689,6 +1780,7 @@
         <button id="btnPreviewGameOver" class="pixel-btn sm danger">😿 게임오버 미리보기</button>
         <button id="btnOpenSettings" class="pixel-btn sm">⚙️ 설정</button>
         <button id="btnOpenTutorial" class="pixel-btn sm" style="background:#1d4ed8;border-color:#93c5fd;">📘 튜토리얼</button>
+        <button id="btnQuitGame" class="pixel-btn sm danger">🚪 게임 종료</button>
       </div>
       <div style="font-size:11px;color:#94a3b8;margin-top:4px;">
         이동: WASD / 방향키 또는 화면 드래그 · 공격은 자동 발동!
@@ -1858,6 +1950,7 @@
         </div>
         <div class="shop-top-right">
           <div class="gold-pill">🪙 <span id="shopGold">100</span>G</div>
+          <button id="btnShopBack" class="pixel-btn sm">◀ 뒤로가기</button>
           <button id="btnShopSave" class="pixel-btn sm gold">💾 세이브</button>
           <button id="btnShopMute" class="pixel-btn sm">🔊</button>
           <button id="btnStartStage" class="pixel-btn primary" style="font-size:15px;padding:9px 18px;">⚔️ STAGE 1 출격!</button>
@@ -1999,7 +2092,7 @@
   <div id="settingsOverlay" class="overlay" style="z-index:46;">
     <div class="pixel-box simple-modal" style="border-color:#38bdf8;max-width:420px;">
       <div style="display:flex;align-items:center;justify-content:space-between;">
-        <div style="font-size:20px;font-weight:900;color:#7dd3fc;">⚙️ 사운드 설정</div>
+        <div style="font-size:20px;font-weight:900;color:#7dd3fc;">⚙️ 게임 설정</div>
         <button id="btnCloseSettings" class="pixel-btn sm">✕ 닫기</button>
       </div>
       <div style="background:#171129;border:2px solid #4c3d7a;border-radius:4px;padding:12px;display:flex;flex-direction:column;gap:12px;text-align:left;">
@@ -2017,11 +2110,55 @@
           </div>
           <input id="bgmVolSlider" type="range" min="0" max="100" value="100" style="width:100%;accent-color:#38bdf8;cursor:pointer;" />
         </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;border-top:2px solid #332557;">
+          <div>
+            <div style="font-size:13px;font-weight:800;color:#fde047;">💬 뚱냥이 대사 제거하기</div>
+            <div style="font-size:11px;color:#94a3b8;margin-top:2px;">전투 중 뚱냥이 개그 말풍선을 숨깁니다</div>
+          </div>
+          <button id="btnToggleHideQuips" class="pixel-btn sm" style="min-width:78px;">OFF</button>
+        </div>
       </div>
       <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
         <button id="btnTestSfx" class="pixel-btn sm gold">🔔 효과음 테스트</button>
         <button id="btnResetVol" class="pixel-btn sm">기본값 (100%)</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Shop Back Confirm Modal -->
+  <div id="shopBackOverlay" class="overlay" style="z-index:47;">
+    <div class="pixel-box simple-modal" style="border-color:var(--gold);max-width:380px;">
+      <div style="font-size:20px;font-weight:900;color:var(--gold);">◀ 타이틀로 돌아갈까요?</div>
+      <div style="font-size:13px;color:#cbd5e1;line-height:1.6;">
+        저장하지 않은 현재 진행 정보는 사라집니다.<br />먼저 상단 <b>💾 세이브</b>를 해두시는 것을 추천해요!
+      </div>
+      <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+        <button id="btnShopBackCancel" class="pixel-btn">취소</button>
+        <button id="btnShopBackConfirm" class="pixel-btn danger">타이틀로 이동</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quit Game Confirm & Goodbye Screen -->
+  <div id="quitConfirmOverlay" class="overlay" style="z-index:49;">
+    <div class="pixel-box simple-modal" style="border-color:#ef4444;max-width:380px;">
+      <div style="font-size:20px;font-weight:900;color:#fca5a5;">🚪 게임 종료</div>
+      <div style="font-size:13px;color:#cbd5e1;line-height:1.6;">정말 <b>뚱냥이 서바이벌</b>을 종료할까요?</div>
+      <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+        <button id="btnQuitCancel" class="pixel-btn">계속 플레이</button>
+        <button id="btnQuitConfirm" class="pixel-btn danger">종료하기</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="goodbyeOverlay" class="overlay" style="z-index:70;background:#07050d;">
+    <div class="pixel-box simple-modal" style="border-color:#6b5ca5;max-width:400px;">
+      <div style="font-size:36px;">🐾</div>
+      <div style="font-size:22px;font-weight:900;color:var(--gold);">다음에 또 만나냥!</div>
+      <div style="font-size:13px;color:#a5a1c2;line-height:1.6;">
+        뚱냥이 서바이벌을 종료했습니다.<br />브라우저 탭을 닫거나 아래 버튼으로 다시 시작할 수 있어요.
+      </div>
+      <button id="btnReopenFromGoodbye" class="pixel-btn primary">🔄 게임 다시 열기</button>
     </div>
   </div>
 
@@ -2031,7 +2168,49 @@
       <div style="font-size:22px;font-weight:900;color:var(--gold);">⏸ 일시정지</div>
       <div style="font-size:13px;color:#cbd5e1;">잠시 숨을 고르는 중... 냐옹~</div>
       <button id="btnResume" class="pixel-btn primary">계속하기</button>
+      <button id="btnPauseSettings" class="pixel-btn">⚙️ 설정</button>
       <button id="btnQuitToTitle" class="pixel-btn danger">타이틀로 돌아가기</button>
+    </div>
+  </div>
+
+  <!-- Scratch-Off Lottery Shop Modal (뚱냥 복권상점) -->
+  <div id="lotteryOverlay" class="overlay">
+    <div class="pixel-box slot-modal" style="border-color:#f472b6;max-width:460px;">
+      <div class="slot-header">
+        <div class="slot-title" style="color:#f472b6;">🎟️ 뚱냥 복권상점</div>
+        <div class="gold-pill" style="padding:4px 10px;font-size:13px;">🪙 <span id="lotteryGold">0</span>G</div>
+      </div>
+      <div id="lotteryStatus" class="slot-status" style="font-size:12px;">
+        원하는 금액의 복권을 구매해 긁어보세요! <b>3개 문양 일치 시 10배 당첨!</b> (확률 10%)
+      </div>
+      <div id="lotteryTierGrid" class="lottery-tiers">
+        <button class="lottery-tier-btn" data-lotto-price="100">
+          <span class="lottery-tier-price">🎟️ 100G 복권</span>
+          <span class="lottery-tier-prize">당첨 시 1,000G (10배)</span>
+        </button>
+        <button class="lottery-tier-btn" data-lotto-price="1000">
+          <span class="lottery-tier-price">🎫 1,000G 복권</span>
+          <span class="lottery-tier-prize">당첨 시 10,000G (10배)</span>
+        </button>
+        <button class="lottery-tier-btn" data-lotto-price="2000">
+          <span class="lottery-tier-price">🌟 2,000G 복권</span>
+          <span class="lottery-tier-prize">당첨 시 20,000G (10배)</span>
+        </button>
+        <button class="lottery-tier-btn" data-lotto-price="3000">
+          <span class="lottery-tier-price">👑 3,000G 복권</span>
+          <span class="lottery-tier-prize">당첨 시 30,000G (10배)</span>
+        </button>
+      </div>
+      <div id="lotteryCardWrap" class="lottery-card-wrap" style="display:none;">
+        <div id="lotteryCardTitle" style="font-size:13px;font-weight:900;color:#fde047;"></div>
+        <div id="lotterySlots" class="lottery-slots"></div>
+        <div style="font-size:11px;color:#cbd5e1;">손가락이나 마우스로 은색 코팅을 쓱쓱 긁어보세요!</div>
+        <button id="btnScratchAll" class="pixel-btn sm gold">✨ 한 번에 다 긁기</button>
+      </div>
+      <div id="lotteryResultBanner" class="slot-result-banner"></div>
+      <div style="display:flex;justify-content:center;">
+        <button id="btnCloseLottery" class="pixel-btn primary">⚔️ 전투로 돌아가기</button>
+      </div>
     </div>
   </div>
 
@@ -2101,13 +2280,64 @@
     muted: false,
     sfxVol: 1.0,
     bgmVol: 1.0,
-    init() {
+    _unlocked: false,
+    _htmlUnlocked: false,
+    _silentEl: null,
+    init(fromGesture = false) {
+      // iOS 17+ Safari: allow Web Audio playback even when hardware silent switch is ON
+      if (typeof navigator !== 'undefined' && navigator.audioSession) {
+        try { navigator.audioSession.type = 'playback'; } catch (e) {}
+      }
       if (!this.ctx) {
         const AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) this.ctx = new AC();
+        if (AC) {
+          try { this.ctx = new AC(); } catch (e) {}
+        }
       }
-      if (this.ctx && this.ctx.state === 'suspended') {
-        this.ctx.resume().catch(() => {});
+      if (this.ctx && this.ctx.state !== 'running') {
+        try {
+          const p = this.ctx.resume();
+          if (p && typeof p.then === 'function') {
+            p.then(() => {
+              if (this.ctx && this.ctx.state === 'running') {
+                this._unlocked = true;
+                if (!this.muted) BGM.syncForCurrentScreen();
+              }
+            }).catch(() => {});
+          }
+        } catch (e) {}
+      }
+      if (fromGesture && this.ctx) {
+        // Mobile Safari / iOS WebView 1-sample silent buffer unlock
+        if (!this._unlocked || this.ctx.state !== 'running') {
+          try {
+            const buf = this.ctx.createBuffer(1, 1, 22050);
+            const src = this.ctx.createBufferSource();
+            src.buffer = buf;
+            src.connect(this.ctx.destination);
+            src.start(0);
+            if (this.ctx.state === 'running') this._unlocked = true;
+          } catch (e) {}
+        }
+        // iOS < 17 hardware mute switch bypass via silent HTML5 <audio> playback channel
+        if (!this._htmlUnlocked) {
+          try {
+            if (!this._silentEl) {
+              const a = document.createElement('audio');
+              a.setAttribute('playsinline', '');
+              a.setAttribute('webkit-playsinline', '');
+              a.preload = 'auto';
+              a.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+              this._silentEl = a;
+            }
+            const playP = this._silentEl.play();
+            if (playP && typeof playP.then === 'function') {
+              playP.then(() => { this._htmlUnlocked = true; }).catch(() => {});
+            } else {
+              this._htmlUnlocked = true;
+            }
+          } catch (e) {}
+        }
       }
     },
     tone(freq, dur, type = 'square', vol = 0.08, slideTo = null, delay = 0, isBgm = false) {
@@ -2115,7 +2345,7 @@
       const mult = isBgm ? this.bgmVol : this.sfxVol;
       if (mult <= 0.001) return;
       this.init();
-      if (!this.ctx) return;
+      if (!this.ctx || this.ctx.state !== 'running') return;
       const now = this.ctx.currentTime + delay;
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
@@ -2156,7 +2386,7 @@
     noise(dur = 0.09, vol = 0.045, highpass = 800, delay = 0) {
       if (this.muted) return;
       this.init();
-      if (!this.ctx) return;
+      if (!this.ctx || this.ctx.state !== 'running') return;
       const now = this.ctx.currentTime + delay;
       const bufSize = Math.max(1, Math.floor(this.ctx.sampleRate * dur));
       const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
@@ -2335,13 +2565,27 @@
     }
   };
 
-  // Unlock AudioContext & start appropriate BGM on the very first user gesture!
+  // Unlock AudioContext & start appropriate BGM on mobile (iOS Safari/WebView & Android) and desktop gestures!
   const unlockBgmOnce = () => {
-    SFX.init();
+    SFX.init(true);
     if (!SFX.muted) BGM.syncForCurrentScreen();
   };
-  window.addEventListener('pointerdown', unlockBgmOnce, { passive: true });
-  window.addEventListener('keydown', unlockBgmOnce, { passive: true });
+  ['touchstart', 'touchend', 'pointerdown', 'click', 'keydown'].forEach(ev => {
+    window.addEventListener(ev, unlockBgmOnce, { capture: true, passive: true });
+  });
+  // Resume audio automatically when returning from mobile background / lock screen
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && !SFX.muted) {
+      SFX.init(false);
+      BGM.syncForCurrentScreen();
+    }
+  });
+  window.addEventListener('pageshow', () => {
+    if (!SFX.muted) {
+      SFX.init(false);
+      BGM.syncForCurrentScreen();
+    }
+  });
 
   /* =========================================================
    * 2. PIXEL ART SPRITE ENGINE (16-bit procedural matrices)
@@ -3783,6 +4027,8 @@
     mines: [],
     treasureBoxes: [],
     nextTreasureTimer: 36,
+    lotteryShops: [],
+    nextLotteryTimer: 30,
     stageRerollsLeft: 2,
     superPhaseTimer: 0,
     superPhaseDone: false,
@@ -5228,7 +5474,7 @@
   }
 
   function setActiveOverlay(id) {
-    ['prologueOverlay', 'titleScreen', 'levelPickOverlay', 'slotOverlay', 'blackjackOverlay', 'diceOverlay', 'treasureOverlay', 'bundleOverlay', 'shopOverlay', 'pauseOverlay', 'stageClearOverlay', 'gameOverOverlay'].forEach(oid => {
+    ['prologueOverlay', 'titleScreen', 'levelPickOverlay', 'slotOverlay', 'blackjackOverlay', 'diceOverlay', 'treasureOverlay', 'lotteryOverlay', 'bundleOverlay', 'shopOverlay', 'pauseOverlay', 'stageClearOverlay', 'gameOverOverlay'].forEach(oid => {
       const el = document.getElementById(oid);
       if (!el) return;
       if (oid === id) {
@@ -5272,6 +5518,212 @@
       fusedInfo = { u1, u2, suDef };
     }
     return { sk, newLv, evolvedNow, fusedInfo };
+  }
+
+  const LOTTERY_SYMBOLS = [
+    { icon: '🐟', label: '참치' },
+    { icon: '👑', label: '왕관' },
+    { icon: '💎', label: '다이아' },
+    { icon: '🐾', label: '젤리' },
+    { icon: '🍗', label: '닭다리' },
+    { icon: '💰', label: '황금' }
+  ];
+
+  const lotteryState = {
+    activeTicket: null,
+    revealed: [false, false, false],
+    resolved: false,
+    lastTickMs: 0
+  };
+
+  function updateLotteryButtons() {
+    document.getElementById('lotteryGold').textContent = Math.floor(state.gold).toLocaleString();
+    const busy = !!(lotteryState.activeTicket && !lotteryState.resolved);
+    document.querySelectorAll('[data-lotto-price]').forEach(btn => {
+      const price = Number(btn.getAttribute('data-lotto-price'));
+      btn.disabled = busy || state.gold < price;
+    });
+  }
+
+  function resolveLotteryTicket() {
+    if (lotteryState.resolved || !lotteryState.activeTicket) return;
+    lotteryState.resolved = true;
+    const t = lotteryState.activeTicket;
+    const banner = document.getElementById('lotteryResultBanner');
+    document.getElementById('btnScratchAll').style.display = 'none';
+    if (t.isWin) {
+      const prize = t.price * 10;
+      state.gold += prize;
+      SFX.jackpot();
+      document.querySelectorAll('#lotterySlots .scratch-slot').forEach(el => el.classList.add('win-glow'));
+      banner.className = 'slot-result-banner show win';
+      banner.innerHTML = `🎉 대박 당첨!! 3개 문양 일치! <b>+${prize.toLocaleString()}G</b> 획득!! 냐하하~!`;
+      document.getElementById('lotteryStatus').innerHTML = `🏆 축하해요! <b>${t.price.toLocaleString()}G 복권</b>이 10배로 터졌어요!`;
+    } else {
+      SFX.hurt();
+      banner.className = 'slot-result-banner show lose';
+      banner.innerHTML = `😿 꽝이다냥... 3개 문양이 일치하지 않았어요. (다시 도전 가능!)`;
+      document.getElementById('lotteryStatus').innerHTML = '다른 복권을 구매해서 다시 도전하거나 전투로 돌아갈 수 있어요!';
+    }
+    updateHud();
+    updateLotteryButtons();
+  }
+
+  function revealScratchSlot(idx, silent = false) {
+    if (!lotteryState.activeTicket || lotteryState.revealed[idx]) return;
+    lotteryState.revealed[idx] = true;
+    const cvs = document.querySelector(`#lotterySlots .scratch-canvas[data-slot-idx="${idx}"]`);
+    if (cvs) {
+      const g = cvs.getContext('2d');
+      g.clearRect(0, 0, cvs.width, cvs.height);
+      cvs.style.pointerEvents = 'none';
+    }
+    if (!silent) SFX.slotLock();
+    if (lotteryState.revealed.every(Boolean)) {
+      resolveLotteryTicket();
+    }
+  }
+
+  function startLotteryTicket(price) {
+    if (state.gold < price) {
+      showToast('골드가 부족해요!');
+      return;
+    }
+    if (lotteryState.activeTicket && !lotteryState.resolved) return;
+    state.gold -= price;
+    SFX.buy();
+    updateHud();
+
+    // Exact 10% win chance; 3 matching symbols = 10x payout!
+    const isWin = Math.random() < 0.10;
+    let syms;
+    if (isWin) {
+      const s = LOTTERY_SYMBOLS[randInt(0, LOTTERY_SYMBOLS.length - 1)];
+      syms = [s, s, s];
+    } else {
+      const shuffled = [...LOTTERY_SYMBOLS].sort(() => Math.random() - 0.5);
+      if (Math.random() < 0.45) {
+        // Exciting near-miss (2 matching + 1 different)
+        syms = [shuffled[0], shuffled[0], shuffled[1]].sort(() => Math.random() - 0.5);
+      } else {
+        syms = [shuffled[0], shuffled[1], shuffled[2]];
+      }
+    }
+
+    lotteryState.activeTicket = { price, isWin, syms };
+    lotteryState.revealed = [false, false, false];
+    lotteryState.resolved = false;
+
+    const wrap = document.getElementById('lotteryCardWrap');
+    wrap.style.display = 'flex';
+    document.getElementById('lotteryCardTitle').textContent = `🎟️ ${price.toLocaleString()}G 복권 (당첨 시 ${(price * 10).toLocaleString()}G!)`;
+    document.getElementById('lotteryStatus').innerHTML = '은색 코팅을 긁어서 <b>3개 문양</b>을 확인해 보세요!';
+    document.getElementById('lotteryResultBanner').className = 'slot-result-banner';
+    document.getElementById('btnScratchAll').style.display = 'inline-block';
+
+    const slotsEl = document.getElementById('lotterySlots');
+    slotsEl.innerHTML = '';
+
+    syms.forEach((sym, idx) => {
+      const slot = document.createElement('div');
+      slot.className = 'scratch-slot';
+      slot.innerHTML = `
+        <div class="scratch-sym">${sym.icon}</div>
+        <div class="scratch-lbl">${sym.label}</div>
+        <canvas class="scratch-canvas" data-slot-idx="${idx}" width="96" height="96"></canvas>
+      `;
+      slotsEl.appendChild(slot);
+
+      const cvs = slot.querySelector('canvas');
+      const g = cvs.getContext('2d');
+      // Metallic silver-gold scratch foil
+      const grad = g.createLinearGradient(0, 0, 96, 96);
+      grad.addColorStop(0, '#cbd5e1');
+      grad.addColorStop(0.45, '#94a3b8');
+      grad.addColorStop(0.75, '#e2e8f0');
+      grad.addColorStop(1, '#64748b');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 96, 96);
+      // Diagonal foil shimmer stripes
+      g.strokeStyle = 'rgba(255,255,255,0.28)';
+      g.lineWidth = 4;
+      for (let d = -96; d < 192; d += 18) {
+        g.beginPath();
+        g.moveTo(d, 0);
+        g.lineTo(d + 96, 96);
+        g.stroke();
+      }
+      g.fillStyle = '#1e293b';
+      g.font = 'bold 13px monospace';
+      g.textAlign = 'center';
+      g.fillText('긁어보라냥', 48, 44);
+      g.font = 'bold 18px monospace';
+      g.fillText('🐾', 48, 68);
+
+      let scratching = false;
+      let moveCount = 0;
+
+      const scratchAt = (clientX, clientY) => {
+        if (lotteryState.revealed[idx]) return;
+        const rect = cvs.getBoundingClientRect();
+        const x = (clientX - rect.left) * (cvs.width / rect.width);
+        const y = (clientY - rect.top) * (cvs.height / rect.height);
+        g.save();
+        g.globalCompositeOperation = 'destination-out';
+        g.beginPath();
+        g.arc(x, y, 16, 0, Math.PI * 2);
+        g.fill();
+        g.restore();
+
+        const nowMs = performance.now();
+        if (nowMs - lotteryState.lastTickMs > 75) {
+          lotteryState.lastTickMs = nowMs;
+          SFX.slotTick();
+        }
+        moveCount++;
+        if (moveCount % 4 === 0) {
+          const pixels = g.getImageData(0, 0, cvs.width, cvs.height).data;
+          let cleared = 0;
+          const total = pixels.length / 4;
+          for (let p = 3; p < pixels.length; p += 16) {
+            if (pixels[p] < 64) cleared++;
+          }
+          if (cleared / (total / 4) >= 0.42) {
+            revealScratchSlot(idx);
+          }
+        }
+      };
+
+      cvs.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        SFX.init(true);
+        scratching = true;
+        if (cvs.setPointerCapture) { try { cvs.setPointerCapture(e.pointerId); } catch (err) {} }
+        scratchAt(e.clientX, e.clientY);
+      });
+      cvs.addEventListener('pointermove', e => {
+        if (!scratching) return;
+        e.preventDefault();
+        scratchAt(e.clientX, e.clientY);
+      });
+      const endScratch = () => { scratching = false; };
+      cvs.addEventListener('pointerup', endScratch);
+      cvs.addEventListener('pointercancel', endScratch);
+    });
+
+    updateLotteryButtons();
+  }
+
+  function openLotteryShopModal() {
+    state.mode = 'bundle';
+    lotteryState.activeTicket = null;
+    lotteryState.revealed = [false, false, false];
+    lotteryState.resolved = false;
+    document.getElementById('lotteryCardWrap').style.display = 'none';
+    document.getElementById('lotteryResultBanner').className = 'slot-result-banner';
+    document.getElementById('lotteryStatus').innerHTML = '원하는 금액의 복권을 구매해 긁어보세요! <b>3개 문양 일치 시 10배 당첨!</b> (확률 10%)';
+    updateLotteryButtons();
+    setActiveOverlay('lotteryOverlay');
   }
 
   function openTreasureBoxModal() {
@@ -5519,6 +5971,8 @@
     state.mines = [];
     state.treasureBoxes = [];
     state.nextTreasureTimer = randInt(32, 46);
+    state.lotteryShops = [];
+    state.nextLotteryTimer = randInt(24, 38);
     state.stageRerollsLeft = 2;
     state.superPhaseTimer = 0;
     state.superPhaseDone = false;
@@ -5742,7 +6196,10 @@
     ]
   };
 
+  const USER_PREFS = { hideCatLines: false };
+
   function sayCatLine(cat = 'general', force = false) {
+    if (USER_PREFS.hideCatLines) return;
     const sp = state.speech;
     if (!force && sp.cooldown > 0) return;
     let pool = CAT_LINES[cat] || CAT_LINES.general;
@@ -6597,6 +7054,39 @@
       }
     }
 
+    // Random Scratch-Off Lottery Shop Spawning (뚱냥 복권상점 - both Normal & Endless modes!)
+    state.nextLotteryTimer -= dt;
+    if (state.nextLotteryTimer <= 0) {
+      state.nextLotteryTimer = randInt(50, 72);
+      if (state.lotteryShops.length < 1) {
+        const ang = Math.random() * Math.PI * 2;
+        const dist = randInt(175, 295);
+        state.lotteryShops.push({
+          x: p.x + Math.cos(ang) * dist,
+          y: p.y + Math.sin(ang) * dist,
+          life: 55,
+          bob: 0
+        });
+        SFX.coin();
+        showToast('🎟️ 뚱냥 복권상점이 나타났어요! 우측 상단 미니맵의 핑크 마크를 확인하세요!');
+      }
+    }
+    for (let i = state.lotteryShops.length - 1; i >= 0; i--) {
+      const ls = state.lotteryShops[i];
+      ls.bob += dt * 3.8;
+      ls.life -= dt;
+      if (ls.life <= 0) {
+        state.lotteryShops.splice(i, 1);
+        continue;
+      }
+      if (Math.hypot(p.x - ls.x, p.y - ls.y) < 46) {
+        state.lotteryShops.splice(i, 1);
+        SFX.buy();
+        openLotteryShopModal();
+        return;
+      }
+    }
+
     // Mobile Cart Shop (Endless Mode only)
     if (state.cart) {
       state.cart.life -= dt;
@@ -7350,6 +7840,48 @@
       ctx.fillText(`💎 보물상자 (${Math.ceil(tb.life)}s)`, tx, ty - 24);
     });
 
+    // Scratch-Off Lottery Shop Booth (뚱냥 복권상점)
+    state.lotteryShops.forEach(ls => {
+      const lx = Math.floor(ls.x - camX);
+      const ly = Math.floor(ls.y - camY + Math.sin(ls.bob) * 2.5);
+      ctx.save();
+      ctx.fillStyle = 'rgba(244, 114, 182, 0.2)';
+      ctx.beginPath();
+      ctx.arc(lx, ly, 38, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#f472b6';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([5, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      // Pixel lottery kiosk booth
+      ctx.fillStyle = '#1e1033';
+      ctx.fillRect(lx - 22, ly - 16, 44, 34);
+      ctx.fillStyle = '#7c2d12';
+      ctx.fillRect(lx - 20, ly + 2, 40, 14);
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(lx - 18, ly + 4, 36, 4);
+      // Striped magenta & gold awning
+      for (let s = 0; s < 6; s++) {
+        ctx.fillStyle = s % 2 === 0 ? '#ec4899' : '#fde047';
+        ctx.fillRect(lx - 24 + s * 8, ly - 20, 8, 9);
+      }
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(lx - 24, ly - 20, 48, 9);
+      // Ticket sign inside window
+      ctx.font = 'bold 16px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('🎟️', lx, ly - 1);
+      // Label
+      ctx.font = 'bold 11px monospace';
+      ctx.fillStyle = '#000';
+      ctx.fillText(`🎟️ 복권상점 (${Math.ceil(ls.life)}s)`, lx + 1, ly - 27);
+      ctx.fillStyle = '#f9a8d4';
+      ctx.fillText(`🎟️ 복권상점 (${Math.ceil(ls.life)}s)`, lx, ly - 28);
+      ctx.restore();
+    });
+
     // Endless Mobile Street-Cart Shop (이동식 포장마차)
     if (state.cart) {
       const cx = Math.floor(state.cart.x - camX);
@@ -7483,7 +8015,7 @@
     ctx.restore();
 
     // Pixel-Art Comedy Speech Bubble above Cat's Head!
-    if (state.mode === 'playing' && state.speech.timer > 0 && state.speech.text) {
+    if (!USER_PREFS.hideCatLines && state.mode === 'playing' && state.speech.timer > 0 && state.speech.text) {
       const sp = state.speech;
       const alpha = Math.min(1, sp.timer * 2.2);
       ctx.save();
@@ -7918,6 +8450,15 @@
           mg.fill();
         });
 
+        // Scratch-Off Lottery Shop (bright pink-gold marker)
+        state.lotteryShops.forEach(ls => {
+          const [lx, ly] = toMM(ls.x, ls.y);
+          mg.fillStyle = '#f472b6';
+          mg.fillRect(lx - 4, ly - 4, 8, 8);
+          mg.strokeStyle = '#fde047';
+          mg.strokeRect(lx - 4, ly - 4, 8, 8);
+        });
+
         // Endless Mobile Street-Cart Shop (bright red-gold marker)
         if (state.cart) {
           const [cx, cy] = toMM(state.cart.x, state.cart.y);
@@ -8248,11 +8789,20 @@
     document.getElementById('sfxVolLabel').textContent = `${sfxPct}%`;
     document.getElementById('bgmVolSlider').value = bgmPct;
     document.getElementById('bgmVolLabel').textContent = `${bgmPct}%`;
+    const qBtn = document.getElementById('btnToggleHideQuips');
+    if (qBtn) {
+      qBtn.textContent = USER_PREFS.hideCatLines ? 'ON (숨김)' : 'OFF (표시)';
+      qBtn.className = USER_PREFS.hideCatLines ? 'pixel-btn sm danger' : 'pixel-btn sm primary';
+    }
   }
 
   function saveVolumePrefs() {
     try {
-      localStorage.setItem('ddungnyang_vol_v1', JSON.stringify({ sfx: SFX.sfxVol, bgm: SFX.bgmVol }));
+      localStorage.setItem('ddungnyang_vol_v1', JSON.stringify({
+        sfx: SFX.sfxVol,
+        bgm: SFX.bgmVol,
+        hideCatLines: !!USER_PREFS.hideCatLines
+      }));
     } catch (e) {}
   }
 
@@ -8261,18 +8811,101 @@
     if (savedVol) {
       if (typeof savedVol.sfx === 'number') SFX.sfxVol = Math.max(0, Math.min(1, savedVol.sfx));
       if (typeof savedVol.bgm === 'number') SFX.bgmVol = Math.max(0, Math.min(1, savedVol.bgm));
+      if (typeof savedVol.hideCatLines === 'boolean') USER_PREFS.hideCatLines = savedVol.hideCatLines;
     }
   } catch (e) {}
   syncVolumeUI();
 
-  document.getElementById('btnOpenSettings').addEventListener('click', () => {
-    SFX.init();
+  function openSettingsModal() {
+    SFX.init(true);
     SFX.slotLock();
     syncVolumeUI();
     document.getElementById('settingsOverlay').classList.add('active');
-  });
+  }
+  document.getElementById('btnOpenSettings').addEventListener('click', openSettingsModal);
+  document.getElementById('btnPauseSettings').addEventListener('click', openSettingsModal);
   document.getElementById('btnCloseSettings').addEventListener('click', () => {
     closeOverlayAnimated(document.getElementById('settingsOverlay'));
+  });
+  document.getElementById('btnToggleHideQuips').addEventListener('click', () => {
+    SFX.init(true);
+    SFX.slotTick();
+    USER_PREFS.hideCatLines = !USER_PREFS.hideCatLines;
+    if (USER_PREFS.hideCatLines) {
+      state.speech.text = '';
+      state.speech.timer = 0;
+    }
+    syncVolumeUI();
+    saveVolumePrefs();
+    showToast(USER_PREFS.hideCatLines ? '💬 뚱냥이 개그 대사를 숨겼어요!' : '💬 뚱냥이 개그 대사를 다시 표시해요!');
+  });
+
+  // Lottery Shop Modal event handlers
+  document.querySelectorAll('[data-lotto-price]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      SFX.init(true);
+      startLotteryTicket(Number(btn.getAttribute('data-lotto-price')));
+    });
+  });
+  document.getElementById('btnScratchAll').addEventListener('click', () => {
+    SFX.init(true);
+    if (!lotteryState.activeTicket || lotteryState.resolved) return;
+    [0, 1, 2].forEach(i => revealScratchSlot(i, true));
+  });
+  document.getElementById('btnCloseLottery').addEventListener('click', () => {
+    SFX.init(true);
+    if (lotteryState.activeTicket && !lotteryState.resolved) {
+      // Auto-reveal any unscratched paid ticket so player never loses a winning ticket!
+      [0, 1, 2].forEach(i => revealScratchSlot(i, true));
+      return;
+    }
+    lotteryState.activeTicket = null;
+    state.mode = 'playing';
+    setActiveOverlay(null);
+  });
+
+  document.getElementById('btnShopBack').addEventListener('click', () => {
+    SFX.init();
+    SFX.slotTick();
+    if (state.inMobileShop) {
+      // In Endless Mode mobile cart, Back returns right to battle!
+      document.getElementById('btnStartStage').click();
+    } else {
+      document.getElementById('shopBackOverlay').classList.add('active');
+    }
+  });
+  document.getElementById('btnShopBackCancel').addEventListener('click', () => {
+    closeOverlayAnimated(document.getElementById('shopBackOverlay'));
+  });
+  document.getElementById('btnShopBackConfirm').addEventListener('click', () => {
+    closeOverlayAnimated(document.getElementById('shopBackOverlay'));
+    state.mode = 'title';
+    document.getElementById('hud').classList.remove('active');
+    setActiveOverlay('titleScreen');
+    BGM.syncForCurrentScreen();
+  });
+
+  document.getElementById('btnQuitGame').addEventListener('click', () => {
+    SFX.init();
+    SFX.slotTick();
+    document.getElementById('quitConfirmOverlay').classList.add('active');
+  });
+  document.getElementById('btnQuitCancel').addEventListener('click', () => {
+    closeOverlayAnimated(document.getElementById('quitConfirmOverlay'));
+  });
+  document.getElementById('btnQuitConfirm').addEventListener('click', () => {
+    BGM.stop();
+    closeOverlayAnimated(document.getElementById('quitConfirmOverlay'));
+    state.mode = 'goodbye';
+    document.getElementById('goodbyeOverlay').classList.add('active');
+    try { window.close(); } catch (e) {}
+  });
+  document.getElementById('btnReopenFromGoodbye').addEventListener('click', () => {
+    SFX.init();
+    closeOverlayAnimated(document.getElementById('goodbyeOverlay'));
+    state.mode = 'title';
+    setActiveOverlay('titleScreen');
+    BGM.syncForCurrentScreen();
   });
   document.getElementById('sfxVolSlider').addEventListener('input', e => {
     SFX.sfxVol = Number(e.target.value) / 100;
@@ -8291,10 +8924,11 @@
   document.getElementById('btnResetVol').addEventListener('click', () => {
     SFX.sfxVol = 1.0;
     SFX.bgmVol = 1.0;
+    USER_PREFS.hideCatLines = false;
     syncVolumeUI();
     saveVolumePrefs();
     SFX.slotLock();
-    showToast('🔊 효과음·BGM 음량을 100%로 초기화했어요!');
+    showToast('⚙️ 사운드 및 대사 설정을 기본값으로 초기화했어요!');
   });
 
   document.getElementById('btnGamble').addEventListener('click', () => {
