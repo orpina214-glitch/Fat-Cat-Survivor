@@ -10056,6 +10056,24 @@
         if (p2.downed) ctx.globalAlpha = 0.45;
         ctx.drawImage(p2Sp, -p2Sp.width / 2, -p2Sp.height / 2);
         ctx.restore();
+        if (p2.warpVfxTimer > 0) {
+          const wr = p2.warpVfxTimer / 0.55;
+          ctx.save();
+          ctx.globalAlpha = wr * 0.78;
+          const bW = 28 * wr + 6;
+          const bGrad = ctx.createLinearGradient(p2x, p2y - 160, p2x, p2y + 24);
+          bGrad.addColorStop(0, 'rgba(56, 189, 248, 0)');
+          bGrad.addColorStop(0.55, 'rgba(125, 211, 252, 0.85)');
+          bGrad.addColorStop(1, 'rgba(253, 224, 71, 0.95)');
+          ctx.fillStyle = bGrad;
+          ctx.fillRect(p2x - bW / 2, p2y - 160, bW, 184);
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.ellipse(p2x, p2y + 18, 28 * (1.2 - wr * 0.5), 10 * (1.2 - wr * 0.5), 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
         // 2P Name & HP bar
         ctx.save();
         ctx.font = 'bold 11px monospace';
@@ -10573,6 +10591,7 @@
         else if (e.isGoldenRat) edgeTargets.push({ x: e.x, y: e.y, icon: '🐀', color: '#facc15' });
       });
       state.altars.forEach(al => edgeTargets.push({ x: al.x, y: al.y, icon: '⛩️', color: '#ef4444' }));
+      if (NET.active && state.p2) edgeTargets.push({ x: state.p2.x, y: state.p2.y, icon: '🐱', color: '#38bdf8' });
       state.fieldItems.forEach(it => {
         if (it.type === 'skill_bundle') edgeTargets.push({ x: it.x, y: it.y, icon: '🎁', color: '#4ade80' });
       });
@@ -12639,6 +12658,12 @@
 
   function sendCoopEvent(kind, extra = {}) {
     if (!NET.active || NET.role !== 'host' || !NET.conn || !NET.conn.open) return;
+    // Prevent stale movement while either player is in a modal!
+    NET.p2Input.mx = 0;
+    NET.p2Input.my = 0;
+    NET.p2Input.dashReq = false;
+    state.pointer.active = false;
+    state.pointer.id = null;
     try {
       NET.conn.send({ t: 'ev', kind, gold: Math.floor(state.gold), stage: state.stage, ...extra });
     } catch (e) {}
@@ -12839,10 +12864,40 @@
       }
     }
 
-    // Send World Snapshot to Guest (~20Hz)
+    // Auto-Leash: if 1P and 2P ever drift > 760px apart, warp 2P beside 1P with portal beam VFX!
+    if (dist12 > 760 && !state.p1Downed && !p2.downed) {
+      const oldX = p2.x, oldY = p2.y;
+      p2.x = p1.x + 52;
+      p2.y = p1.y;
+      p2.invuln = Math.max(p2.invuln, 1.2);
+      p2.warpVfxTimer = 0.55;
+      SFX.magnet();
+      // Departure & Arrival portal shockwaves (synced to Guest via s.sw!)
+      state.superWaves.push({ x: oldX, y: oldY, radius: 12, maxRadius: 72, life: 0.35, maxLife: 0.35, color: '#38bdf8' });
+      state.superWaves.push({ x: p2.x, y: p2.y, radius: 10, maxRadius: 96, life: 0.45, maxLife: 0.45, color: '#38bdf8' });
+      state.superWaves.push({ x: p2.x, y: p2.y, radius: 6, maxRadius: 68, life: 0.38, maxLife: 0.38, color: '#fde047' });
+      addParticles(oldX, oldY, '#7dd3fc', 14);
+      const wCols = ['#38bdf8', '#7dd3fc', '#fde047', '#ffffff'];
+      for (let wi = 0; wi < 22; wi++) {
+        const wa = (Math.PI * 2 * wi) / 22;
+        const ws = 55 + Math.random() * 95;
+        state.particles.push({
+          x: p2.x, y: p2.y,
+          vx: Math.cos(wa) * ws, vy: Math.sin(wa) * ws,
+          color: wCols[wi % wCols.length], size: randInt(3, 6), life: 0.48, maxLife: 0.48
+        });
+      }
+      addFloatText(p2.x, p2.y - 34, '✨ 워프 합류!', '#7dd3fc', 15, true);
+      showToast('✨ 동료와 너무 멀어져 2P가 워프 합류했어요!');
+    }
+    if (p2.warpVfxTimer > 0) p2.warpVfxTimer = Math.max(0, p2.warpVfxTimer - dt);
+
+    // Send Full World Snapshot to Guest at 25Hz (40ms) with velocities for silky 60fps extrapolation!
     NET.snapTimer -= dt;
     if (NET.snapTimer <= 0 && NET.conn && NET.conn.open) {
-      NET.snapTimer = 0.05;
+      NET.snapTimer = 0.04;
+      const catnipR = (p1.skills.catnip > 0 && !p1.fusedSkills.catnip)
+        ? (p1.skills.catnip >= MAX_SKILL_LV ? 195 : Math.round(78 + p1.skills.catnip * 12)) : 0;
       try {
         NET.conn.send({
           t: 'snap',
@@ -12856,18 +12911,30 @@
           xpn: p1.xpNeed,
           cb: state.comboCount,
           fv: state.feverTimer > 0 ? 1 : 0,
-          p1: [Math.round(p1.x), Math.round(p1.y), Math.round(p1.hp), Math.round(p1.maxHp), p1.facing, p1.moving ? 1 : 0, state.p1Downed ? 1 : 0, Number((state.p1ReviveProg || 0).toFixed(1)), META_DATA.selectedCat],
+          cnR: catnipR,
+          p1: [Math.round(p1.x), Math.round(p1.y), Math.round(p1.hp), Math.round(p1.maxHp), p1.facing, p1.moving ? 1 : 0, state.p1Downed ? 1 : 0, Number((state.p1ReviveProg || 0).toFixed(1)), META_DATA.selectedCat, p1.isChubbyCat ? 1 : 0],
           p2: [Math.round(p2.x), Math.round(p2.y), Math.round(p2.hp), Math.round(p2.maxHp), p2.facing, p2.moving ? 1 : 0, p2.downed ? 1 : 0, Number((p2.reviveProg || 0).toFixed(1)), p2.catId, Number((p2.dashCooldown || 0).toFixed(1))],
-          en: state.enemies.slice(0, 75).map(e => [e.type, Math.round(e.x), Math.round(e.y), Math.round(e.hp), Math.round(e.maxHp), e.radius, e.isBoss ? 1 : 0, e.isRare ? 1 : 0, e.isGoldenRat ? 1 : 0]),
-          pr: state.projectiles.slice(0, 45).map(pr => [Math.round(pr.x), Math.round(pr.y), pr.radius || 6, pr.color || '#fde047']),
-          bo: state.bossOrbs.slice(0, 35).map(ob => [Math.round(ob.x), Math.round(ob.y), ob.radius || 7, ob.color || '#e879f9']),
+          en: state.enemies.slice(0, 75).map(e => {
+            const ea = Math.atan2(p1.y - e.y, p1.x - e.x);
+            const ev = e.isGoldenRat ? -e.speed : e.speed;
+            return [e.type, Math.round(e.x), Math.round(e.y), Math.round(e.hp), Math.round(e.maxHp), e.radius, e.isBoss ? 1 : 0, e.isRare ? 1 : 0, e.isGoldenRat ? 1 : 0, Math.round(Math.cos(ea) * ev), Math.round(Math.sin(ea) * ev)];
+          }),
+          pr: state.projectiles.slice(0, 45).map(pr => [Math.round(pr.x), Math.round(pr.y), pr.radius || 6, pr.color || '#fde047', Math.round(pr.vx || 0), Math.round(pr.vy || 0)]),
+          bo: state.bossOrbs.slice(0, 35).map(ob => [Math.round(ob.x), Math.round(ob.y), ob.radius || 7, ob.color || '#e879f9', Math.round(ob.vx || 0), Math.round(ob.vy || 0)]),
           xpG: state.xpGems.slice(0, 40).map(g => [Math.round(g.x), Math.round(g.y)]),
           e1: NET.p1Emote.timer > 0 ? NET.p1Emote.text : '',
           e2: NET.p2Emote.timer > 0 ? NET.p2Emote.text : '',
           fi: state.fieldItems.slice(0, 30).map(it => [it.type, Math.round(it.x), Math.round(it.y)]),
           tb: state.treasureBoxes.map(b => [Math.round(b.x), Math.round(b.y), Math.ceil(b.life)]),
           ls: state.lotteryShops.map(b => [Math.round(b.x), Math.round(b.y), Math.ceil(b.life)]),
-          al: state.altars.map(b => [Math.round(b.x), Math.round(b.y), Math.ceil(b.life)])
+          al: state.altars.map(b => [Math.round(b.x), Math.round(b.y), Math.ceil(b.life)]),
+          sl: state.slashes.slice(0, 12).map(sl => [Math.round(sl.x), Math.round(sl.y), Number((sl.angle || 0).toFixed(2)), Math.round(sl.radius || 46)]),
+          lt: state.lightnings.slice(0, 10).map(l => [Math.round(l.x1), Math.round(l.y1), Math.round(l.x2), Math.round(l.y2)]),
+          td: state.tunaDrops.slice(0, 8).map(t => [Math.round(t.x), Math.round(t.y), Math.round(t.radius || 60)]),
+          st: state.stamps.slice(0, 10).map(s => [Math.round(s.x), Math.round(s.y), Math.round(s.radius || 40)]),
+          mn: state.mines.slice(0, 10).map(m => [Math.round(m.x), Math.round(m.y)]),
+          sw: state.superWaves.slice(0, 8).map(w => [Math.round(w.x), Math.round(w.y), Math.round(w.radius || 40), w.color || '#fde047']),
+          tg: state.bossTelegraphs.slice(0, 4).map(t => [Math.round(t.x), Math.round(t.y), Number((t.baseA || 0).toFixed(2)), t.orbCount || 8, t.kind || 'radial'])
         });
       } catch (e) {}
     }
@@ -12887,6 +12954,13 @@
       const dy = state.pointer.curY - state.pointer.startY;
       const d = Math.hypot(dx, dy);
       if (d > 8) { mx = dx / d; my = dy / d; }
+    }
+    // Gentle client-side prediction for instant 60fps 2P responsiveness!
+    if (GUEST_SMOOTH.init && (mx !== 0 || my !== 0)) {
+      const ml = Math.hypot(mx, my) || 1;
+      const gSpd = 175 * computePlayerStats().moveSpd;
+      GUEST_SMOOTH.p2x += (mx / ml) * gSpd * dt;
+      GUEST_SMOOTH.p2y += (my / ml) * gSpd * dt;
     }
     NET.inSendTimer -= dt;
     if ((NET.inSendTimer <= 0 || NET.guestDashReq) && NET.conn && NET.conn.open) {
@@ -12917,20 +12991,32 @@
     }
   }
 
-  const GUEST_SMOOTH = { p1x: 0, p1y: 0, p2x: 56, p2y: 0, init: false };
+  const GUEST_SMOOTH = { p1x: 0, p1y: 0, p2x: 56, p2y: 0, init: false, warpTimer: 0 };
 
   function renderCoopGuestWorld() {
     const s = NET.lastSnap;
+    const dtSnap = Math.min(0.12, Math.max(0, (performance.now() - (NET.lastSnapAt || performance.now())) / 1000));
     if (!GUEST_SMOOTH.init) {
       GUEST_SMOOTH.p1x = s.p1[0]; GUEST_SMOOTH.p1y = s.p1[1];
       GUEST_SMOOTH.p2x = s.p2[0]; GUEST_SMOOTH.p2y = s.p2[1];
       GUEST_SMOOTH.init = true;
     } else {
-      // Silky 60fps interpolation toward latest 20Hz snapshot!
-      GUEST_SMOOTH.p1x += (s.p1[0] - GUEST_SMOOTH.p1x) * 0.35;
-      GUEST_SMOOTH.p1y += (s.p1[1] - GUEST_SMOOTH.p1y) * 0.35;
-      GUEST_SMOOTH.p2x += (s.p2[0] - GUEST_SMOOTH.p2x) * 0.42;
-      GUEST_SMOOTH.p2y += (s.p2[1] - GUEST_SMOOTH.p2y) * 0.42;
+      // If warped/far, snap immediately; otherwise smooth 60fps reconciliation
+      if (Math.hypot(s.p2[0] - GUEST_SMOOTH.p2x, s.p2[1] - GUEST_SMOOTH.p2y) > 220) {
+        GUEST_SMOOTH.p2x = s.p2[0]; GUEST_SMOOTH.p2y = s.p2[1];
+        GUEST_SMOOTH.warpTimer = 0.55;
+        SFX.magnet();
+        showToast('✨ 방장 곁으로 워프 합류!');
+      } else {
+        GUEST_SMOOTH.p2x += (s.p2[0] - GUEST_SMOOTH.p2x) * 0.28;
+        GUEST_SMOOTH.p2y += (s.p2[1] - GUEST_SMOOTH.p2y) * 0.28;
+      }
+      if (Math.hypot(s.p1[0] - GUEST_SMOOTH.p1x, s.p1[1] - GUEST_SMOOTH.p1y) > 260) {
+        GUEST_SMOOTH.p1x = s.p1[0]; GUEST_SMOOTH.p1y = s.p1[1];
+      } else {
+        GUEST_SMOOTH.p1x += (s.p1[0] - GUEST_SMOOTH.p1x) * 0.30;
+        GUEST_SMOOTH.p1y += (s.p1[1] - GUEST_SMOOTH.p1y) * 0.30;
+      }
     }
 
     const zoom = getMobileZoom();
@@ -12943,8 +13029,9 @@
     ctx.save();
     ctx.scale(zoom, zoom);
 
-    // Real 48x48 Biome-Themed Pixel Tile Background (matches Host across all 10 biomes!)
-    const biome = BIOMES.find(b => b.id === s.bm) || BIOMES[0];
+    // 1. Exact 48x48 Biome Pixel Tile Background
+    const biomeIdx = Math.max(0, BIOMES.findIndex(b => b.id === s.bm));
+    const biome = BIOMES[biomeIdx] || BIOMES[0];
     const tile = 48;
     const startCol = Math.floor(camX / tile) - 1;
     const endCol = startCol + Math.ceil(effW / tile) + 3;
@@ -12965,45 +13052,109 @@
       }
     }
 
-    // XP Gems (glowing pixel diamonds)
+    // 2. Deterministic Biome Obstacles (Zero network bandwidth, 100% identical to Host!)
+    const drawObs = getObstaclesNear(GUEST_SMOOTH.p2x, GUEST_SMOOTH.p2y);
+    const biomeObsSet = BIOME_OBS_SPRITES[biomeIdx] || BIOME_OBS_SPRITES[0];
+    for (let oi = 0; oi < drawObs.length; oi++) {
+      const ob = drawObs[oi];
+      const ox = Math.floor(ob.x - camX);
+      const oy = Math.floor(ob.y - camY);
+      if (ox < -140 || ox > effW + 140 || oy < -140 || oy > effH + 140) continue;
+      const osp = biomeObsSet[ob.type];
+      if (!osp) continue;
+      if (ob.type === 'crate') {
+        ctx.fillStyle = 'rgba(0,0,0,0.42)'; ctx.fillRect(ox - 30, oy + 22, 60, 10);
+        ctx.drawImage(osp, ox - 34, oy - 34, 68, 68);
+      } else if (ob.type === 'rock') {
+        ctx.fillStyle = 'rgba(0,0,0,0.42)'; ctx.fillRect(ox - 58, oy + 42, 116, 18);
+        ctx.drawImage(osp, ox - 68, oy - 68, 136, 136);
+      } else {
+        ctx.save(); ctx.globalAlpha = 0.88;
+        ctx.drawImage(osp, ox - 100, oy - 88, 200, 176);
+        ctx.restore();
+      }
+    }
+
+    // 3. 1P Catnip Aura, Box Mines & Paw Stamps
+    if (s.cnR > 0) {
+      ctx.beginPath();
+      ctx.arc(GUEST_SMOOTH.p1x - camX, GUEST_SMOOTH.p1y - camY, s.cnR, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(74, 222, 128, 0.14)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(74, 222, 128, 0.45)'; ctx.lineWidth = 2; ctx.stroke();
+    }
+    (s.mn || []).forEach(([mx, my]) => {
+      if (SPRITES.icons && SPRITES.icons.box) ctx.drawImage(SPRITES.icons.box, Math.floor(mx - camX) - 14, Math.floor(my - camY) - 14, 28, 28);
+    });
+    (s.st || []).forEach(([sx, sy, sr]) => {
+      ctx.save(); ctx.globalAlpha = 0.55; ctx.fillStyle = '#fb7185';
+      ctx.beginPath(); ctx.arc(sx - camX, sy - camY, sr, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    });
+
+    // 4. XP Gems & Pre-rendered Sprite Field Items (NO slow emoji fillText per frame!)
     (s.xpG || []).forEach(([gx, gy]) => {
       const sx = Math.floor(gx - camX), sy = Math.floor(gy - camY);
       ctx.fillStyle = '#0284c7'; ctx.fillRect(sx - 4, sy - 4, 8, 8);
       ctx.fillStyle = '#7dd3fc'; ctx.fillRect(sx - 2, sy - 2, 4, 4);
     });
-
-    // Field Items (Gold, Heal, Magnet, Skill Bundle)
     (s.fi || []).forEach(([tp, ix, iy]) => {
       const sx = Math.floor(ix - camX), sy = Math.floor(iy - camY + Math.sin(tSec * 5 + ix) * 2.5);
-      const ic = tp === 'gold' ? '🪙' : tp === 'heal' ? '🍖' : tp === 'magnet' ? '🧲' : '🎁';
-      ctx.font = 'bold 18px monospace'; ctx.textAlign = 'center';
-      ctx.fillText(ic, sx, sy + 6);
+      const sp = SPRITES.icons && SPRITES.icons[tp === 'skill_bundle' ? 'chest' : tp];
+      if (sp) ctx.drawImage(sp, sx - 12, sy - 12, 24, 24);
+      else {
+        ctx.fillStyle = tp === 'gold' ? '#fde047' : tp === 'heal' ? '#4ade80' : '#38bdf8';
+        ctx.beginPath(); ctx.arc(sx, sy, 7, 0, Math.PI * 2); ctx.fill();
+      }
     });
 
-    // Treasure Boxes, Lottery Shops, Altars of Greed
+    // 5. Treasure Boxes, Lottery Shops, Altars (crisp vector shapes, zero slow emoji)
     (s.tb || []).forEach(([bx, by, lf]) => {
       const tx = Math.floor(bx - camX), ty = Math.floor(by - camY + Math.sin(tSec * 4) * 3);
       ctx.fillStyle = 'rgba(56,189,248,0.22)'; ctx.beginPath(); ctx.arc(tx, ty, 30, 0, Math.PI * 2); ctx.fill();
       if (SPRITES.icons && SPRITES.icons.chest) ctx.drawImage(SPRITES.icons.chest, tx - 18, ty - 18, 36, 36);
       ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
-      ctx.fillStyle = '#7dd3fc'; ctx.fillText(`💎 보물상자 (${lf}s)`, tx, ty - 24);
+      ctx.fillStyle = '#7dd3fc'; ctx.fillText(`보물상자 (${lf}s)`, tx, ty - 24);
     });
     (s.ls || []).forEach(([bx, by, lf]) => {
       const lx = Math.floor(bx - camX), ly = Math.floor(by - camY + Math.sin(tSec * 4) * 2.5);
       ctx.fillStyle = 'rgba(244,114,182,0.22)'; ctx.beginPath(); ctx.arc(lx, ly, 36, 0, Math.PI * 2); ctx.fill();
-      ctx.font = 'bold 24px monospace'; ctx.textAlign = 'center'; ctx.fillText('🎟️', lx, ly + 8);
-      ctx.font = 'bold 11px monospace'; ctx.fillStyle = '#f9a8d4'; ctx.fillText(`🎟️ 복권상점 (${lf}s)`, lx, ly - 24);
+      ctx.fillStyle = '#ec4899'; ctx.fillRect(lx - 18, ly - 14, 36, 26);
+      ctx.fillStyle = '#fde047'; ctx.fillRect(lx - 20, ly - 18, 40, 8);
+      ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#f9a8d4'; ctx.fillText(`복권상점 (${lf}s)`, lx, ly - 24);
     });
     (s.al || []).forEach(([bx, by, lf]) => {
       const ax = Math.floor(bx - camX), ay = Math.floor(by - camY + Math.sin(tSec * 4) * 2.5);
       ctx.fillStyle = 'rgba(239,68,68,0.22)'; ctx.beginPath(); ctx.arc(ax, ay, 36, 0, Math.PI * 2); ctx.fill();
-      ctx.font = 'bold 24px monospace'; ctx.textAlign = 'center'; ctx.fillText('⛩️', ax, ay + 8);
-      ctx.font = 'bold 11px monospace'; ctx.fillStyle = '#fca5a5'; ctx.fillText(`⛩️ 욕망의 제단 (${lf}s)`, ax, ay - 24);
+      ctx.fillStyle = '#dc2626'; ctx.fillRect(ax - 18, ay - 14, 36, 6);
+      ctx.fillRect(ax - 12, ay - 8, 6, 22); ctx.fillRect(ax + 6, ay - 8, 6, 22);
+      ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#fca5a5'; ctx.fillText(`욕망의 제단 (${lf}s)`, ax, ay - 22);
     });
 
-    // Enemies with Ground Shadows & Walk Bounce
-    (s.en || []).forEach(([tp, ex, ey, hp, mhp, r, isB, isR, isG]) => {
-      const sx = Math.floor(ex - camX), sy = Math.floor(ey - camY);
+    // 6. Boss Telegraph Danger Zones
+    (s.tg || []).forEach(([bx, by, ba, cnt, kind]) => {
+      const tx = bx - camX, ty = by - camY;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 82, 82, 0.85)'; ctx.lineWidth = 2.5; ctx.setLineDash([7, 5]);
+      if (kind === 'charge') {
+        ctx.translate(tx, ty); ctx.rotate(ba);
+        ctx.fillStyle = 'rgba(239,68,68,0.28)'; ctx.fillRect(0, -24, 240, 48);
+        ctx.strokeRect(0, -24, 240, 48);
+      } else {
+        for (let k = 0; k < cnt; k++) {
+          const oa = ba + (Math.PI * 2 * k) / cnt;
+          ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(tx + Math.cos(oa) * 230, ty + Math.sin(oa) * 230); ctx.stroke();
+        }
+      }
+      ctx.restore();
+    });
+
+    // 7. Enemies with Smooth 60fps Velocity Extrapolation!
+    (s.en || []).forEach(([tp, ex, ey, hp, mhp, r, isB, isR, isG, vx, vy]) => {
+      const predX = ex + (vx || 0) * dtSnap;
+      const predY = ey + (vy || 0) * dtSnap;
+      const sx = Math.floor(predX - camX), sy = Math.floor(predY - camY);
       if (sx < -80 || sx > effW + 80 || sy < -80 || sy > effH + 80) return;
       const sp = SPRITES[tp] || SPRITES.mouse;
       const bob = Math.abs(Math.sin(tSec * 7 + (ex + ey) * 0.03)) * (isB ? 3.5 : 2.2);
@@ -13011,10 +13162,6 @@
       ctx.beginPath(); ctx.ellipse(sx, sy + r * 0.78, Math.max(6, r * 0.75), Math.max(3, r * 0.3), 0, 0, Math.PI * 2); ctx.fill();
       const sc = isB ? 1.45 : 1;
       ctx.drawImage(sp, sx - (sp.width * sc) / 2, sy - bob - (sp.height * sc) / 2, sp.width * sc, sp.height * sc);
-      if (isR || isG) {
-        ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
-        ctx.fillStyle = '#fde047'; ctx.fillText(isG ? '🐀 황금쥐' : '⚠️ ★RARE', sx, sy - r - 14);
-      }
       if (isB || hp < mhp) {
         const bw = isB ? 52 : 24;
         ctx.fillStyle = '#0f172a'; ctx.fillRect(sx - bw / 2, sy - r - 10, bw, 4);
@@ -13022,19 +13169,42 @@
       }
     });
 
-    // Projectiles & Boss Orbs with crisp pixel outline
-    (s.pr || []).forEach(([x, y, r, col]) => {
-      const px2 = x - camX, py2 = y - camY;
+    // 8. Smooth 60fps Extrapolated Projectiles, Orbs & Skill VFX (Slashes, Lightning, Tuna, Waves)
+    (s.pr || []).forEach(([x, y, r, col, vx, vy]) => {
+      const px2 = x + (vx || 0) * dtSnap - camX;
+      const py2 = y + (vy || 0) * dtSnap - camY;
       ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(px2, py2, r + 1.5, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = col; ctx.beginPath(); ctx.arc(px2, py2, r, 0, Math.PI * 2); ctx.fill();
     });
-    (s.bo || []).forEach(([x, y, r, col]) => {
-      const bx2 = x - camX, by2 = y - camY;
+    (s.bo || []).forEach(([x, y, r, col, vx, vy]) => {
+      const bx2 = x + (vx || 0) * dtSnap - camX;
+      const by2 = y + (vy || 0) * dtSnap - camY;
       ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(bx2, by2, r + 1.5, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = col; ctx.beginPath(); ctx.arc(bx2, by2, r, 0, Math.PI * 2); ctx.fill();
     });
+    (s.sl || []).forEach(([x, y, ang, r]) => {
+      ctx.save(); ctx.translate(x - camX, y - camY); ctx.rotate(ang);
+      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(0, 0, r, -0.7, 0.7); ctx.stroke();
+      ctx.restore();
+    });
+    (s.lt || []).forEach(([x1, y1, x2, y2]) => {
+      ctx.save(); ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(x1 - camX, y1 - camY); ctx.lineTo(x2 - camX, y2 - camY); ctx.stroke();
+      ctx.restore();
+    });
+    (s.td || []).forEach(([x, y, r]) => {
+      ctx.save(); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(x - camX, y - camY, r, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    });
+    (s.sw || []).forEach(([x, y, r, col]) => {
+      ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(x - camX, y - camY, r, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    });
 
-    // Cached 1P & 2P Cats with Smooth Bounce & Rescue Ring!
+    // 9. Cached 1P & 2P Cats with Smooth Bounce & Rescue Ring
     const drawNetCat = (wx, wy, arr, label, tagCol) => {
       const cx = Math.floor(wx - camX), cy = Math.floor(wy - camY);
       const spSet = makeCatSpritesForId(arr[8]);
@@ -13055,17 +13225,63 @@
       if (arr[6]) {
         ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.arc(cx, cy, 32, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, arr[7] / 3)); ctx.stroke();
-        ctx.fillStyle = '#fde047'; ctx.fillText('😿 구조 필요!', cx, cy - 40);
+        ctx.fillStyle = '#fde047'; ctx.fillText('구조 필요!', cx, cy - 40);
       }
     };
     drawNetCat(GUEST_SMOOTH.p1x, GUEST_SMOOTH.p1y, s.p1, `1P ${NET.peerName || '방장'}`, '#fde047');
     drawNetCat(GUEST_SMOOTH.p2x, GUEST_SMOOTH.p2y, s.p2, '2P 나 (YOU)', '#7dd3fc');
+    if (GUEST_SMOOTH.warpTimer > 0) {
+      GUEST_SMOOTH.warpTimer = Math.max(0, GUEST_SMOOTH.warpTimer - 0.016);
+      const wr = GUEST_SMOOTH.warpTimer / 0.55;
+      const wx = Math.floor(GUEST_SMOOTH.p2x - camX);
+      const wy = Math.floor(GUEST_SMOOTH.p2y - camY);
+      ctx.save();
+      ctx.globalAlpha = wr * 0.82;
+      const bW = 30 * wr + 6;
+      const bGrad = ctx.createLinearGradient(wx, wy - 170, wx, wy + 24);
+      bGrad.addColorStop(0, 'rgba(56, 189, 248, 0)');
+      bGrad.addColorStop(0.55, 'rgba(125, 211, 252, 0.88)');
+      bGrad.addColorStop(1, 'rgba(253, 224, 71, 0.95)');
+      ctx.fillStyle = bGrad;
+      ctx.fillRect(wx - bW / 2, wy - 170, bW, 194);
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(wx, wy + 18, 30 * (1.2 - wr * 0.5), 11 * (1.2 - wr * 0.5), 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.font = '900 14px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#7dd3fc';
+      ctx.fillText('✨ 워프 합류!', wx, wy - 44);
+      ctx.restore();
+    }
 
     const em1 = s.e1 || (NET.p1Emote.timer > 0 ? NET.p1Emote.text : '');
     const em2 = s.e2 || (NET.p2Emote.timer > 0 ? NET.p2Emote.text : '');
     if (em1) drawCoopEmoteBubble(Math.floor(GUEST_SMOOTH.p1x - camX), Math.floor(GUEST_SMOOTH.p1y - camY), em1, '#f59e0b');
     if (em2) drawCoopEmoteBubble(Math.floor(GUEST_SMOOTH.p2x - camX), Math.floor(GUEST_SMOOTH.p2y - camY), em2, '#38bdf8');
     ctx.restore();
+
+    // 10. Off-Screen Directional Edge Arrow pointing to 1P Buddy!
+    const p1sx = (GUEST_SMOOTH.p1x - camX) * zoom;
+    const p1sy = (GUEST_SMOOTH.p1y - camY) * zoom;
+    if (p1sx < 16 || p1sx > viewW - 16 || p1sy < 74 || p1sy > viewH - 16) {
+      const ang = Math.atan2(p1sy - viewH / 2, p1sx - viewW / 2);
+      const ex = Math.max(28, Math.min(viewW - 28, viewW / 2 + Math.cos(ang) * (viewW * 0.45)));
+      const ey = Math.max(98, Math.min(viewH - 36, viewH / 2 + Math.sin(ang) * (viewH * 0.43)));
+      ctx.save();
+      ctx.translate(ex, ey);
+      ctx.fillStyle = 'rgba(35, 19, 8, 0.9)';
+      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.save(); ctx.rotate(ang);
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath(); ctx.moveTo(23, 0); ctx.lineTo(15, -6); ctx.lineTo(15, 6); ctx.closePath(); ctx.fill();
+      ctx.restore();
+      ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#fde047'; ctx.fillText('1P', 0, 1);
+      ctx.restore();
+    }
   }
 
   // Hook Guest Dash into triggerCatDash & #btnDash
@@ -13286,11 +13502,15 @@
             showToast(`👥 2인 온라인 협동 시작! 방장 [${NET.peerName}]과 함께 싸우세요!`);
           } else if (msg.t === 'snap') {
             NET.lastSnap = msg;
+            NET.lastSnapAt = performance.now();
           } else if (msg.t === 'emote' && typeof msg.text === 'string') {
             NET.p1Emote = { text: msg.text.slice(0, 24), timer: 3.5 };
             SFX.slotLock();
             showToast(`💬 [1P ${NET.peerName}]: ${NET.p1Emote.text}`);
           } else if (msg.t === 'ev') {
+            state.pointer.active = false;
+            state.pointer.id = null;
+            try { if (NET.conn && NET.conn.open) NET.conn.send({ t: 'in', mx: 0, my: 0, dash: false }); } catch (e) {}
             if (typeof msg.gold === 'number') state.gold = msg.gold;
             if (typeof msg.stage === 'number') state.stage = msg.stage;
             if (msg.kind === 'levelup') {
