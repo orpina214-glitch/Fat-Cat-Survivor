@@ -2750,7 +2750,7 @@
     <div class="pixel-box title-card">
       <!-- Top Utility Bar -->
       <div class="title-top-util">
-        <span style="font-size:11px;font-weight:900;color:#7c2d12;">📦 FAT CAT GAMES · v2.6</span>
+        <span style="font-size:11px;font-weight:900;color:#7c2d12;">📦 FAT CAT GAMES · v2.7</span>
         <div class="title-util-icons">
           <button id="btnTitleMute" class="pixel-btn sm" title="소리 켜기/끄기">🔊</button>
           <button id="btnOpenTutorial" class="pixel-btn sm" title="초보자 가이드">📘</button>
@@ -7639,6 +7639,7 @@
       const bossHp = Math.round((950 + bossTier * 900) * Math.pow(1.42, bossTier - 1));
       const bossDmg = Math.round((28 + bossTier * 18) * 1.15);
       state.enemies.push({
+      nid: (window._nextNetEnemyId = (window._nextNetEnemyId || 1) + 1),
         type: 'boss',
         x: state.player.x,
         y: state.player.y - Math.min(260, viewH * 0.36),
@@ -9574,10 +9575,7 @@
 
   function renderWorld() {
     ctx.imageSmoothingEnabled = false;
-    if (NET.active && NET.role === 'guest' && NET.lastSnap) {
-      renderCoopGuestWorld();
-      return;
-    }
+    const camFocus = (NET.active && NET.role === 'guest' && state.p2) ? state.p2 : state.player;
     const p = state.player;
     const zoom = getMobileZoom();
     const effW = viewW / zoom;
@@ -9585,8 +9583,8 @@
     const shakeAmp = (state.mode === 'playing' && state.shakeTime > 0) ? state.shakePower * (state.shakeTime / Math.max(0.01, state.shakeMax)) : 0;
     const shakeX = shakeAmp > 0 ? (Math.random() - 0.5) * 2 * shakeAmp : 0;
     const shakeY = shakeAmp > 0 ? (Math.random() - 0.5) * 2 * shakeAmp : 0;
-    const camX = p.x - effW / 2 + shakeX;
-    const camY = p.y - effH / 2 + shakeY;
+    const camX = camFocus.x - effW / 2 + shakeX;
+    const camY = camFocus.y - effH / 2 + shakeY;
 
     ctx.save();
     ctx.scale(zoom, zoom);
@@ -9653,7 +9651,7 @@
     }
 
     // Map Obstacles (Biome-Themed Detailed Pixel-Art Sprites!)
-    const drawObs = getObstaclesNear(p.x, p.y);
+    const drawObs = getObstaclesNear(camFocus.x, camFocus.y);
     const biomeObsSet = BIOME_OBS_SPRITES[biomeIdx];
     drawObs.forEach(ob => {
       const ox = Math.floor(ob.x - camX);
@@ -10032,8 +10030,16 @@
     ctx.drawImage(catSprite, -catSprite.width / 2, -catSprite.height / 2);
     ctx.restore();
 
-    // 1P Downed Rescue Ring & 2P Buddy Cat Render (Co-op Host Mode)
-    if (NET.active && NET.role === 'host') {
+    // 1P Downed Rescue Ring & 2P Buddy Cat Render (Unified for BOTH Host & Guest!)
+    if (NET.active) {
+      // 1P Name Tag
+      ctx.save();
+      ctx.font = 'bold 11px monospace';
+      ctx.textAlign = 'center';
+      const p1Tag = NET.role === 'host' ? '1P 나 (YOU)' : `1P ${NET.peerName || '방장'}`;
+      ctx.fillStyle = '#000'; ctx.fillText(p1Tag, px + 1, py - 28);
+      ctx.fillStyle = '#fde047'; ctx.fillText(p1Tag, px, py - 29);
+      ctx.restore();
       if (state.p1Downed) {
         ctx.save();
         ctx.strokeStyle = '#4ade80';
@@ -10106,7 +10112,7 @@
       }
     }
 
-    if (NET.active && NET.role === 'host') {
+    if (NET.active) {
       if (NET.p1Emote.timer > 0) drawCoopEmoteBubble(px, py, NET.p1Emote.text, '#f59e0b');
       if (state.p2 && NET.p2Emote.timer > 0) {
         drawCoopEmoteBubble(Math.floor(state.p2.x - camX), Math.floor(state.p2.y - camY), NET.p2Emote.text, '#38bdf8');
@@ -10598,7 +10604,8 @@
         else if (e.isGoldenRat) edgeTargets.push({ x: e.x, y: e.y, icon: '🐀', color: '#facc15' });
       });
       state.altars.forEach(al => edgeTargets.push({ x: al.x, y: al.y, icon: '⛩️', color: '#ef4444' }));
-      if (NET.active && state.p2) edgeTargets.push({ x: state.p2.x, y: state.p2.y, icon: '🐱', color: '#38bdf8' });
+      if (NET.active && NET.role === 'host' && state.p2) edgeTargets.push({ x: state.p2.x, y: state.p2.y, icon: '🐱', color: '#38bdf8' });
+      if (NET.active && NET.role === 'guest') edgeTargets.push({ x: p.x, y: p.y, icon: '👑', color: '#fde047' });
       state.fieldItems.forEach(it => {
         if (it.type === 'skill_bundle') edgeTargets.push({ x: it.x, y: it.y, icon: '🎁', color: '#4ade80' });
       });
@@ -10752,8 +10759,8 @@
         mg.stroke();
 
         const toMM = (wx, wy) => {
-          const rx = Math.max(5, Math.min(mw - 5, half + (wx - p.x) * scale));
-          const ry = Math.max(5, Math.min(mh - 5, half + (wy - p.y) * scale));
+          const rx = Math.max(5, Math.min(mw - 5, half + (wx - camFocus.x) * scale));
+          const ry = Math.max(5, Math.min(mh - 5, half + (wy - camFocus.y) * scale));
           return [Math.round(rx), Math.round(ry)];
         };
 
@@ -12931,7 +12938,7 @@
           en: state.enemies.filter(e => e.isBoss || e.isRare || e.isGoldenRat || (Math.abs(e.x - p2.x) < 620 && Math.abs(e.y - p2.y) < 620)).slice(0, 42).map(e => {
             const ea = Math.atan2(p1.y - e.y, p1.x - e.x);
             const ev = e.isGoldenRat ? -e.speed : e.speed;
-            return [e.type, Math.round(e.x), Math.round(e.y), Math.round(e.hp), Math.round(e.maxHp), e.radius, e.isBoss ? 1 : 0, e.isRare ? 1 : 0, e.isGoldenRat ? 1 : 0, Math.round(Math.cos(ea) * ev), Math.round(Math.sin(ea) * ev)];
+            return [e.nid || 0, e.type, Math.round(e.x), Math.round(e.y), Math.round(e.hp), Math.round(e.maxHp), e.radius, e.isBoss ? 1 : 0, e.isRare ? 1 : 0, e.isGoldenRat ? 1 : 0, Math.round(Math.cos(ea) * ev), Math.round(Math.sin(ea) * ev)];
           }),
           pr: state.projectiles.filter(pr => Math.abs(pr.x - p2.x) < 620 && Math.abs(pr.y - p2.y) < 620).slice(0, 26).map(pr => [Math.round(pr.x), Math.round(pr.y), pr.radius || 6, pr.color || '#fde047', Math.round(pr.vx || 0), Math.round(pr.vy || 0)]),
           bo: state.bossOrbs.filter(ob => Math.abs(ob.x - p2.x) < 620 && Math.abs(ob.y - p2.y) < 620).slice(0, 22).map(ob => [Math.round(ob.x), Math.round(ob.y), ob.radius || 7, ob.color || '#e879f9', Math.round(ob.vx || 0), Math.round(ob.vy || 0)]),
@@ -12954,10 +12961,124 @@
     }
   }
 
+  const GUEST_ENEMY_MAP = new Map();
+
+  function applyGuestSnapshot(s) {
+    NET.lastSnap = s;
+    NET.lastSnapAt = performance.now();
+    state.stage = s.stg || 1;
+    state.stageTimer = s.tm || 0;
+    state.gold = s.g || 0;
+    state.totalKills = s.k || 0;
+    state.comboCount = s.cb || 0;
+    state.comboTimer = s.cb > 0 ? 2.0 : 0;
+    if (s.fv) {
+      state.feverTimer = Math.max(state.feverTimer, 1.5);
+      state.feverTier = Math.max(1, Math.floor((s.cb || 100) / 100));
+    } else {
+      state.feverTimer = 0;
+    }
+
+    // 1P (Host) state with smooth target
+    const p1 = state.player;
+    p1.level = s.lv || 1;
+    p1.xp = s.xp || 0;
+    p1.xpNeed = s.xpn || 40;
+    p1.hp = s.p1[2]; p1.maxHp = s.p1[3];
+    p1.facing = s.p1[4]; p1.moving = !!s.p1[5];
+    state.p1Downed = !!s.p1[6]; state.p1ReviveProg = s.p1[7] || 0;
+    p1.isChubbyCat = !!s.p1[9];
+    if (s.cnR > 0) p1.skills.catnip = Math.max(1, Math.round((s.cnR - 78) / 12));
+    if (p1._tx === undefined || Math.hypot(s.p1[0] - p1.x, s.p1[1] - p1.y) > 260) {
+      p1.x = s.p1[0]; p1.y = s.p1[1];
+    }
+    p1._tx = s.p1[0]; p1._ty = s.p1[1];
+    if (s.p1[8] && NET._lastP1Cat !== s.p1[8]) {
+      NET._lastP1Cat = s.p1[8];
+      applyCatCharacterSprites(s.p1[8]);
+    }
+
+    // 2P (Guest = YOU) state with smooth target + Warp Beam VFX on teleport!
+    if (!state.p2) {
+      state.p2 = {
+        x: s.p2[0], y: s.p2[1], _tx: s.p2[0], _ty: s.p2[1],
+        hp: s.p2[2], maxHp: s.p2[3], facing: s.p2[4], moving: !!s.p2[5],
+        animTime: 0, name: '나 (YOU)', catId: s.p2[8] || META_DATA.selectedCat,
+        sprites: makeCatSpritesForId(s.p2[8] || META_DATA.selectedCat),
+        downed: !!s.p2[6], reviveProg: s.p2[7] || 0, dashCooldown: s.p2[9] || 0,
+        dashTimer: 0, warpVfxTimer: 0
+      };
+    } else {
+      const p2 = state.p2;
+      if (Math.hypot(s.p2[0] - p2.x, s.p2[1] - p2.y) > 220) {
+        p2.x = s.p2[0]; p2.y = s.p2[1];
+        p2.warpVfxTimer = 0.55;
+        SFX.magnet();
+        showToast('✨ 방장 곁으로 워프 합류!');
+      }
+      p2._tx = s.p2[0]; p2._ty = s.p2[1];
+      p2.hp = s.p2[2]; p2.maxHp = s.p2[3];
+      p2.facing = s.p2[4]; p2.moving = !!s.p2[5];
+      p2.downed = !!s.p2[6]; p2.reviveProg = s.p2[7] || 0;
+      p2.dashCooldown = s.p2[9] || 0;
+    }
+
+    // ID-Tracked Enemies: smooth 60fps interpolation + automatic local hit/death VFX!
+    const seen = new Set();
+    const nextEnemies = [];
+    (s.en || []).forEach(arr => {
+      const [nid, tp, ex, ey, hp, mhp, r, isB, isR, isG, vx, vy] = arr;
+      seen.add(nid);
+      let e = GUEST_ENEMY_MAP.get(nid);
+      if (!e) {
+        e = { nid, type: tp, x: ex, y: ey, _tx: ex, _ty: ey, vx: vx || 0, vy: vy || 0, hp, maxHp: mhp, radius: r, isBoss: !!isB, isRare: !!isR, isGoldenRat: !!isG, hitFlash: 0, escapeLife: 15 };
+        GUEST_ENEMY_MAP.set(nid, e);
+      } else {
+        if (hp < e.hp) {
+          const diff = e.hp - hp;
+          e.hitFlash = 0.12;
+          addSkillHitVFX('claw', e.x, e.y);
+          addFloatText(e.x + randInt(-6, 6), e.y - e.radius, `${diff}`, diff > 45 ? '#fde047' : '#ffffff', diff > 45 ? 15 : 12, diff > 45);
+        }
+        e._tx = ex; e._ty = ey; e.vx = vx || 0; e.vy = vy || 0;
+        e.hp = hp; e.maxHp = mhp;
+      }
+      nextEnemies.push(e);
+    });
+    for (const [nid, oldE] of GUEST_ENEMY_MAP.entries()) {
+      if (!seen.has(nid)) {
+        if (oldE.hp <= oldE.maxHp * 0.5) addParticles(oldE.x, oldE.y, oldE.isBoss ? '#e879f9' : '#ff9f43', oldE.isBoss ? 14 : 6);
+        GUEST_ENEMY_MAP.delete(nid);
+      }
+    }
+    state.enemies = nextEnemies;
+
+    // Hydrate Projectiles, Orbs, XP, Field Items, Events & ALL Skill VFX directly into state.*!
+    state.projectiles = (s.pr || []).map(([x, y, r, col, vx, vy]) => ({ kind: 'laser', x, y, radius: r, color: col, vx: vx || 0, vy: vy || 0, life: 0.5 }));
+    state.bossOrbs = (s.bo || []).map(([x, y, r, col, vx, vy]) => ({ x, y, radius: r, color: col, vx: vx || 0, vy: vy || 0, life: 0.5 }));
+    state.xpGems = (s.xpG || []).map(([x, y]) => ({ x, y, val: 5 }));
+    state.fieldItems = (s.fi || []).map(([type, x, y]) => ({ type, x, y, bob: performance.now() * 0.004 }));
+    state.treasureBoxes = (s.tb || []).map(([x, y, life]) => ({ x, y, life, bob: performance.now() * 0.004 }));
+    state.lotteryShops = (s.ls || []).map(([x, y, life]) => ({ x, y, life, bob: performance.now() * 0.004 }));
+    state.altars = (s.al || []).map(([x, y, life]) => ({ x, y, life, bob: performance.now() * 0.004 }));
+    state.slashes = (s.sl || []).map(([x, y, angle, radius]) => ({ x, y, angle, radius, life: 0.14, maxLife: 0.18, isUlt: false }));
+    state.lightnings = (s.lt || []).map(([x1, y1, x2, y2]) => ({ x1, y1, x2, y2, life: 0.16, maxLife: 0.2 }));
+    state.tunaDrops = (s.td || []).map(([x, y, radius]) => ({ x, y, radius, life: 0.25, maxLife: 0.4, fell: false }));
+    state.stamps = (s.st || []).map(([x, y, radius]) => ({ x, y, radius, life: 0.5, maxLife: 0.8 }));
+    state.mines = (s.mn || []).map(([x, y]) => ({ x, y }));
+    state.superWaves = (s.sw || []).map(([x, y, radius, color]) => ({ x, y, radius, maxRadius: radius + 40, life: 0.2, maxLife: 0.35, color }));
+    state.bossTelegraphs = (s.tg || []).map(([x, y, baseA, orbCount, kind]) => ({ x, y, baseA, orbCount, kind, timer: 0.4, maxTimer: 0.85 }));
+
+    if (s.e1) NET.p1Emote = { text: s.e1, timer: 0.6 };
+    if (s.e2) NET.p2Emote = { text: s.e2, timer: 0.6 };
+  }
+
   function updateCoopGuestTick(dt) {
     syncCoopEmoteVisibility();
+    state.stageElapsedSec += dt;
     if (NET.p1Emote.timer > 0) NET.p1Emote.timer = Math.max(0, NET.p1Emote.timer - dt);
     if (NET.p2Emote.timer > 0) NET.p2Emote.timer = Math.max(0, NET.p2Emote.timer - dt);
+
     let mx = 0, my = 0;
     if (state.keys['KeyW'] || state.keys['ArrowUp']) my -= 1;
     if (state.keys['KeyS'] || state.keys['ArrowDown']) my += 1;
@@ -12969,14 +13090,65 @@
       const d = Math.hypot(dx, dy);
       if (d > 8) { mx = dx / d; my = dy / d; }
     }
-    // Gentle client-side prediction ONLY while Host is actively streaming (prevents drift while Host picks skills!)
-    const snapFresh = (performance.now() - (NET.lastSnapAt || 0)) < 250;
-    if (GUEST_SMOOTH.init && snapFresh && (mx !== 0 || my !== 0)) {
-      const ml = Math.hypot(mx, my) || 1;
-      const gSpd = 175 * computePlayerStats().moveSpd;
-      GUEST_SMOOTH.p2x += (mx / ml) * gSpd * dt;
-      GUEST_SMOOTH.p2y += (my / ml) * gSpd * dt;
+
+    const snapFresh = (performance.now() - (NET.lastSnapAt || 0)) < 280;
+
+    // 1. Silky 60fps Local Motion & Soft Reconciliation for 1P & 2P!
+    const p1 = state.player;
+    if (p1._tx !== undefined) {
+      p1.x += (p1._tx - p1.x) * Math.min(1, dt * 16);
+      p1.y += (p1._ty - p1.y) * Math.min(1, dt * 16);
+      if (p1.moving) p1.animTime += dt * 8;
     }
+    if (state.p2) {
+      const p2 = state.p2;
+      if (p2.warpVfxTimer > 0) p2.warpVfxTimer = Math.max(0, p2.warpVfxTimer - dt);
+      if (snapFresh && !p2.downed && (mx !== 0 || my !== 0)) {
+        const ml = Math.hypot(mx, my) || 1;
+        const gSpd = 175 * computePlayerStats().moveSpd;
+        p2.x += (mx / ml) * gSpd * dt;
+        p2.y += (my / ml) * gSpd * dt;
+        p2.moving = true;
+        if (Math.abs(mx) > 0.1) p2.facing = mx > 0 ? 1 : -1;
+        p2.animTime += dt * 8;
+      }
+      if (p2._tx !== undefined) {
+        p2.x += (p2._tx - p2.x) * Math.min(1, dt * 14);
+        p2.y += (p2._ty - p2.y) * Math.min(1, dt * 14);
+      }
+    }
+
+    // 2. Silky 60fps Local Extrapolation for ALL Enemies, Projectiles, Boss Orbs & Local VFX!
+    if (snapFresh) {
+      for (const e of state.enemies) {
+        e.x += (e.vx || 0) * dt;
+        e.y += (e.vy || 0) * dt;
+        if (e._tx !== undefined) {
+          e.x += (e._tx - e.x) * Math.min(1, dt * 12);
+          e.y += (e._ty - e.y) * Math.min(1, dt * 12);
+        }
+        if (e.hitFlash > 0) e.hitFlash = Math.max(0, e.hitFlash - dt);
+      }
+      for (const pr of state.projectiles) { pr.x += pr.vx * dt; pr.y += pr.vy * dt; }
+      for (const ob of state.bossOrbs) { ob.x += ob.vx * dt; ob.y += ob.vy * dt; }
+    }
+    // Step local hit effects, particles & floating damage numbers at 60fps!
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const pt = state.particles[i];
+      pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
+      if (pt.life <= 0) state.particles.splice(i, 1);
+    }
+    for (let i = state.hitEffects.length - 1; i >= 0; i--) {
+      state.hitEffects[i].life -= dt;
+      if (state.hitEffects[i].life <= 0) state.hitEffects.splice(i, 1);
+    }
+    for (let i = state.floatTexts.length - 1; i >= 0; i--) {
+      const ft = state.floatTexts[i];
+      ft.y -= 28 * dt; ft.life -= dt;
+      if (ft.life <= 0) state.floatTexts.splice(i, 1);
+    }
+
+    // Send 2P input at 30Hz
     NET.inSendTimer -= dt;
     if ((NET.inSendTimer <= 0 || NET.guestDashReq) && NET.conn && NET.conn.open) {
       NET.inSendTimer = 0.033;
@@ -12985,317 +13157,26 @@
       } catch (e) {}
       NET.guestDashReq = false;
     }
-    if (NET.lastSnap) {
+
+    // Update 2P HUD
+    if (NET.lastSnap && state.p2) {
       const s = NET.lastSnap;
       document.getElementById('hudGold').textContent = s.g;
       document.getElementById('hudKills').textContent = s.k;
       const mm = String(Math.floor(s.tm / 60)).padStart(2, '0');
       const ss = String(s.tm % 60).padStart(2, '0');
       document.getElementById('hudTimer').textContent = `👥 ${mm}:${ss}`;
-      document.getElementById('hpText').textContent = `${s.p2[2]}/${s.p2[3]}`;
-      document.getElementById('hpBarFill').style.width = `${Math.max(0, Math.min(100, (s.p2[2] / Math.max(1, s.p2[3])) * 100))}%`;
+      document.getElementById('hpText').textContent = `${state.p2.hp}/${state.p2.maxHp}`;
+      document.getElementById('hpBarFill').style.width = `${Math.max(0, Math.min(100, (state.p2.hp / Math.max(1, state.p2.maxHp)) * 100))}%`;
       document.getElementById('xpBarFill').style.width = `${Math.min(100, (s.xp / Math.max(1, s.xpn)) * 100)}%`;
       document.getElementById('xpBarLabel').textContent = `👥 팀 LV ${s.lv} · STAGE ${s.stg}`;
       const dashBtn = document.getElementById('btnDash');
       const dashLbl = document.getElementById('dashLabel');
       if (dashBtn && dashLbl) {
-        const cd = s.p2[9] || 0;
+        const cd = state.p2.dashCooldown || 0;
         dashBtn.classList.toggle('cooling', cd > 0);
         dashLbl.textContent = cd > 0 ? `${cd.toFixed(1)}s` : '구르기';
       }
-    }
-  }
-
-  const GUEST_SMOOTH = { p1x: 0, p1y: 0, p2x: 56, p2y: 0, init: false, warpTimer: 0 };
-
-  function renderCoopGuestWorld() {
-    const s = NET.lastSnap;
-    const dtSnap = Math.min(0.12, Math.max(0, (performance.now() - (NET.lastSnapAt || performance.now())) / 1000));
-    if (!GUEST_SMOOTH.init) {
-      GUEST_SMOOTH.p1x = s.p1[0]; GUEST_SMOOTH.p1y = s.p1[1];
-      GUEST_SMOOTH.p2x = s.p2[0]; GUEST_SMOOTH.p2y = s.p2[1];
-      GUEST_SMOOTH.init = true;
-    } else {
-      // If warped/far, snap immediately; otherwise smooth 60fps reconciliation
-      if (Math.hypot(s.p2[0] - GUEST_SMOOTH.p2x, s.p2[1] - GUEST_SMOOTH.p2y) > 220) {
-        GUEST_SMOOTH.p2x = s.p2[0]; GUEST_SMOOTH.p2y = s.p2[1];
-        GUEST_SMOOTH.warpTimer = 0.55;
-        SFX.magnet();
-        showToast('✨ 방장 곁으로 워프 합류!');
-      } else {
-        GUEST_SMOOTH.p2x += (s.p2[0] - GUEST_SMOOTH.p2x) * 0.28;
-        GUEST_SMOOTH.p2y += (s.p2[1] - GUEST_SMOOTH.p2y) * 0.28;
-      }
-      if (Math.hypot(s.p1[0] - GUEST_SMOOTH.p1x, s.p1[1] - GUEST_SMOOTH.p1y) > 260) {
-        GUEST_SMOOTH.p1x = s.p1[0]; GUEST_SMOOTH.p1y = s.p1[1];
-      } else {
-        GUEST_SMOOTH.p1x += (s.p1[0] - GUEST_SMOOTH.p1x) * 0.30;
-        GUEST_SMOOTH.p1y += (s.p1[1] - GUEST_SMOOTH.p1y) * 0.30;
-      }
-    }
-
-    const zoom = getMobileZoom();
-    const effW = viewW / zoom;
-    const effH = viewH / zoom;
-    const camX = GUEST_SMOOTH.p2x - effW / 2;
-    const camY = GUEST_SMOOTH.p2y - effH / 2;
-    const tSec = performance.now() * 0.001;
-
-    ctx.save();
-    ctx.scale(zoom, zoom);
-
-    // 1. Exact 48x48 Biome Pixel Tile Background
-    const biomeIdx = Math.max(0, BIOMES.findIndex(b => b.id === s.bm));
-    const biome = BIOMES[biomeIdx] || BIOMES[0];
-    const tile = 48;
-    const startCol = Math.floor(camX / tile) - 1;
-    const endCol = startCol + Math.ceil(effW / tile) + 3;
-    const startRow = Math.floor(camY / tile) - 1;
-    const endRow = startRow + Math.ceil(effH / tile) + 3;
-    for (let r = startRow; r <= endRow; r++) {
-      for (let c = startCol; c <= endCol; c++) {
-        const sx = Math.floor(c * tile - camX);
-        const sy = Math.floor(r * tile - camY);
-        const alt = ((r + c) & 1) === 0;
-        ctx.fillStyle = alt ? (biome.tileA || '#283618') : (biome.tileB || '#222e14');
-        ctx.fillRect(sx, sy, tile, tile);
-        const h = ((r * 73856093) ^ (c * 19349663)) >>> 0;
-        if (h % 5 === 0) {
-          ctx.fillStyle = biome.accent || 'rgba(255,255,255,0.12)';
-          ctx.fillRect(sx + (h % 28) + 6, sy + ((h >> 4) % 28) + 6, 6, 4);
-        }
-      }
-    }
-
-    // 2. Deterministic Biome Obstacles (Zero network bandwidth, 100% identical to Host!)
-    const drawObs = getObstaclesNear(GUEST_SMOOTH.p2x, GUEST_SMOOTH.p2y);
-    const biomeObsSet = BIOME_OBS_SPRITES[biomeIdx] || BIOME_OBS_SPRITES[0];
-    for (let oi = 0; oi < drawObs.length; oi++) {
-      const ob = drawObs[oi];
-      const ox = Math.floor(ob.x - camX);
-      const oy = Math.floor(ob.y - camY);
-      if (ox < -140 || ox > effW + 140 || oy < -140 || oy > effH + 140) continue;
-      const osp = biomeObsSet[ob.type];
-      if (!osp) continue;
-      if (ob.type === 'crate') {
-        ctx.fillStyle = 'rgba(0,0,0,0.42)'; ctx.fillRect(ox - 30, oy + 22, 60, 10);
-        ctx.drawImage(osp, ox - 34, oy - 34, 68, 68);
-      } else if (ob.type === 'rock') {
-        ctx.fillStyle = 'rgba(0,0,0,0.42)'; ctx.fillRect(ox - 58, oy + 42, 116, 18);
-        ctx.drawImage(osp, ox - 68, oy - 68, 136, 136);
-      } else {
-        ctx.save(); ctx.globalAlpha = 0.88;
-        ctx.drawImage(osp, ox - 100, oy - 88, 200, 176);
-        ctx.restore();
-      }
-    }
-
-    // 3. 1P Catnip Aura, Box Mines & Paw Stamps
-    if (s.cnR > 0) {
-      ctx.beginPath();
-      ctx.arc(GUEST_SMOOTH.p1x - camX, GUEST_SMOOTH.p1y - camY, s.cnR, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(74, 222, 128, 0.14)'; ctx.fill();
-      ctx.strokeStyle = 'rgba(74, 222, 128, 0.45)'; ctx.lineWidth = 2; ctx.stroke();
-    }
-    (s.mn || []).forEach(([mx, my]) => {
-      if (SPRITES.icons && SPRITES.icons.box) ctx.drawImage(SPRITES.icons.box, Math.floor(mx - camX) - 14, Math.floor(my - camY) - 14, 28, 28);
-    });
-    (s.st || []).forEach(([sx, sy, sr]) => {
-      ctx.save(); ctx.globalAlpha = 0.55; ctx.fillStyle = '#fb7185';
-      ctx.beginPath(); ctx.arc(sx - camX, sy - camY, sr, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-    });
-
-    // 4. XP Gems & Pre-rendered Sprite Field Items (NO slow emoji fillText per frame!)
-    (s.xpG || []).forEach(([gx, gy]) => {
-      const sx = Math.floor(gx - camX), sy = Math.floor(gy - camY);
-      ctx.fillStyle = '#0284c7'; ctx.fillRect(sx - 4, sy - 4, 8, 8);
-      ctx.fillStyle = '#7dd3fc'; ctx.fillRect(sx - 2, sy - 2, 4, 4);
-    });
-    (s.fi || []).forEach(([tp, ix, iy]) => {
-      const sx = Math.floor(ix - camX), sy = Math.floor(iy - camY + Math.sin(tSec * 5 + ix) * 2.5);
-      const sp = SPRITES.icons && SPRITES.icons[tp === 'skill_bundle' ? 'chest' : tp];
-      if (sp) ctx.drawImage(sp, sx - 12, sy - 12, 24, 24);
-      else {
-        ctx.fillStyle = tp === 'gold' ? '#fde047' : tp === 'heal' ? '#4ade80' : '#38bdf8';
-        ctx.beginPath(); ctx.arc(sx, sy, 7, 0, Math.PI * 2); ctx.fill();
-      }
-    });
-
-    // 5. Treasure Boxes, Lottery Shops, Altars (crisp vector shapes, zero slow emoji)
-    (s.tb || []).forEach(([bx, by, lf]) => {
-      const tx = Math.floor(bx - camX), ty = Math.floor(by - camY + Math.sin(tSec * 4) * 3);
-      ctx.fillStyle = 'rgba(56,189,248,0.22)'; ctx.beginPath(); ctx.arc(tx, ty, 30, 0, Math.PI * 2); ctx.fill();
-      if (SPRITES.icons && SPRITES.icons.chest) ctx.drawImage(SPRITES.icons.chest, tx - 18, ty - 18, 36, 36);
-      ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
-      ctx.fillStyle = '#7dd3fc'; ctx.fillText(`보물상자 (${lf}s)`, tx, ty - 24);
-    });
-    (s.ls || []).forEach(([bx, by, lf]) => {
-      const lx = Math.floor(bx - camX), ly = Math.floor(by - camY + Math.sin(tSec * 4) * 2.5);
-      ctx.fillStyle = 'rgba(244,114,182,0.22)'; ctx.beginPath(); ctx.arc(lx, ly, 36, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#ec4899'; ctx.fillRect(lx - 18, ly - 14, 36, 26);
-      ctx.fillStyle = '#fde047'; ctx.fillRect(lx - 20, ly - 18, 40, 8);
-      ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
-      ctx.fillStyle = '#f9a8d4'; ctx.fillText(`복권상점 (${lf}s)`, lx, ly - 24);
-    });
-    (s.al || []).forEach(([bx, by, lf]) => {
-      const ax = Math.floor(bx - camX), ay = Math.floor(by - camY + Math.sin(tSec * 4) * 2.5);
-      ctx.fillStyle = 'rgba(239,68,68,0.22)'; ctx.beginPath(); ctx.arc(ax, ay, 36, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#dc2626'; ctx.fillRect(ax - 18, ay - 14, 36, 6);
-      ctx.fillRect(ax - 12, ay - 8, 6, 22); ctx.fillRect(ax + 6, ay - 8, 6, 22);
-      ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
-      ctx.fillStyle = '#fca5a5'; ctx.fillText(`욕망의 제단 (${lf}s)`, ax, ay - 22);
-    });
-
-    // 6. Boss Telegraph Danger Zones
-    (s.tg || []).forEach(([bx, by, ba, cnt, kind]) => {
-      const tx = bx - camX, ty = by - camY;
-      ctx.save();
-      ctx.strokeStyle = 'rgba(255, 82, 82, 0.85)'; ctx.lineWidth = 2.5; ctx.setLineDash([7, 5]);
-      if (kind === 'charge') {
-        ctx.translate(tx, ty); ctx.rotate(ba);
-        ctx.fillStyle = 'rgba(239,68,68,0.28)'; ctx.fillRect(0, -24, 240, 48);
-        ctx.strokeRect(0, -24, 240, 48);
-      } else {
-        for (let k = 0; k < cnt; k++) {
-          const oa = ba + (Math.PI * 2 * k) / cnt;
-          ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(tx + Math.cos(oa) * 230, ty + Math.sin(oa) * 230); ctx.stroke();
-        }
-      }
-      ctx.restore();
-    });
-
-    // 7. Enemies with Smooth 60fps Velocity Extrapolation!
-    (s.en || []).forEach(([tp, ex, ey, hp, mhp, r, isB, isR, isG, vx, vy]) => {
-      const predX = ex + (vx || 0) * dtSnap;
-      const predY = ey + (vy || 0) * dtSnap;
-      const sx = Math.floor(predX - camX), sy = Math.floor(predY - camY);
-      if (sx < -80 || sx > effW + 80 || sy < -80 || sy > effH + 80) return;
-      const sp = SPRITES[tp] || SPRITES.mouse;
-      const bob = Math.abs(Math.sin(tSec * 7 + (ex + ey) * 0.03)) * (isB ? 3.5 : 2.2);
-      ctx.fillStyle = 'rgba(0,0,0,0.38)';
-      ctx.beginPath(); ctx.ellipse(sx, sy + r * 0.78, Math.max(6, r * 0.75), Math.max(3, r * 0.3), 0, 0, Math.PI * 2); ctx.fill();
-      const sc = isB ? 1.45 : 1;
-      ctx.drawImage(sp, sx - (sp.width * sc) / 2, sy - bob - (sp.height * sc) / 2, sp.width * sc, sp.height * sc);
-      if (isB || hp < mhp) {
-        const bw = isB ? 52 : 24;
-        ctx.fillStyle = '#0f172a'; ctx.fillRect(sx - bw / 2, sy - r - 10, bw, 4);
-        ctx.fillStyle = isB ? '#e879f9' : '#ef4444'; ctx.fillRect(sx - bw / 2 + 1, sy - r - 9, Math.max(0, (bw - 2) * (hp / Math.max(1, mhp))), 2);
-      }
-    });
-
-    // 8. Smooth 60fps Extrapolated Projectiles, Orbs & Skill VFX (Slashes, Lightning, Tuna, Waves)
-    (s.pr || []).forEach(([x, y, r, col, vx, vy]) => {
-      const px2 = x + (vx || 0) * dtSnap - camX;
-      const py2 = y + (vy || 0) * dtSnap - camY;
-      ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(px2, py2, r + 1.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(px2, py2, r, 0, Math.PI * 2); ctx.fill();
-    });
-    (s.bo || []).forEach(([x, y, r, col, vx, vy]) => {
-      const bx2 = x + (vx || 0) * dtSnap - camX;
-      const by2 = y + (vy || 0) * dtSnap - camY;
-      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(bx2, by2, r + 1.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(bx2, by2, r, 0, Math.PI * 2); ctx.fill();
-    });
-    (s.sl || []).forEach(([x, y, ang, r]) => {
-      ctx.save(); ctx.translate(x - camX, y - camY); ctx.rotate(ang);
-      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.arc(0, 0, r, -0.7, 0.7); ctx.stroke();
-      ctx.restore();
-    });
-    (s.lt || []).forEach(([x1, y1, x2, y2]) => {
-      ctx.save(); ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(x1 - camX, y1 - camY); ctx.lineTo(x2 - camX, y2 - camY); ctx.stroke();
-      ctx.restore();
-    });
-    (s.td || []).forEach(([x, y, r]) => {
-      ctx.save(); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.arc(x - camX, y - camY, r, 0, Math.PI * 2); ctx.stroke();
-      ctx.restore();
-    });
-    (s.sw || []).forEach(([x, y, r, col]) => {
-      ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(x - camX, y - camY, r, 0, Math.PI * 2); ctx.stroke();
-      ctx.restore();
-    });
-
-    // 9. Cached 1P & 2P Cats with Smooth Bounce & Rescue Ring
-    const drawNetCat = (wx, wy, arr, label, tagCol) => {
-      const cx = Math.floor(wx - camX), cy = Math.floor(wy - camY);
-      const spSet = makeCatSpritesForId(arr[8]);
-      const moving = !!arr[5];
-      const bob = moving ? Math.abs(Math.sin(tSec * 14)) * 4 : 0;
-      const sp = (moving && Math.floor(tSec * 8) % 2 === 1) ? spSet.cat2 : spSet.cat1;
-      ctx.save();
-      ctx.fillStyle = 'rgba(0,0,0,0.44)';
-      ctx.beginPath(); ctx.ellipse(cx, cy + 18, 15 - bob * 0.4, 5, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.translate(cx, cy - bob);
-      if (arr[4] < 0) ctx.scale(-1, 1);
-      if (arr[6]) ctx.globalAlpha = 0.45;
-      ctx.drawImage(sp, -sp.width / 2, -sp.height / 2);
-      ctx.restore();
-      ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
-      ctx.fillStyle = '#000'; ctx.fillText(label, cx + 1, cy - 28);
-      ctx.fillStyle = tagCol; ctx.fillText(label, cx, cy - 29);
-      if (arr[6]) {
-        ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(cx, cy, 32, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, arr[7] / 3)); ctx.stroke();
-        ctx.fillStyle = '#fde047'; ctx.fillText('구조 필요!', cx, cy - 40);
-      }
-    };
-    drawNetCat(GUEST_SMOOTH.p1x, GUEST_SMOOTH.p1y, s.p1, `1P ${NET.peerName || '방장'}`, '#fde047');
-    drawNetCat(GUEST_SMOOTH.p2x, GUEST_SMOOTH.p2y, s.p2, '2P 나 (YOU)', '#7dd3fc');
-    if (GUEST_SMOOTH.warpTimer > 0) {
-      GUEST_SMOOTH.warpTimer = Math.max(0, GUEST_SMOOTH.warpTimer - 0.016);
-      const wr = GUEST_SMOOTH.warpTimer / 0.55;
-      const wx = Math.floor(GUEST_SMOOTH.p2x - camX);
-      const wy = Math.floor(GUEST_SMOOTH.p2y - camY);
-      ctx.save();
-      ctx.globalAlpha = wr * 0.82;
-      const bW = 30 * wr + 6;
-      const bGrad = ctx.createLinearGradient(wx, wy - 170, wx, wy + 24);
-      bGrad.addColorStop(0, 'rgba(56, 189, 248, 0)');
-      bGrad.addColorStop(0.55, 'rgba(125, 211, 252, 0.88)');
-      bGrad.addColorStop(1, 'rgba(253, 224, 71, 0.95)');
-      ctx.fillStyle = bGrad;
-      ctx.fillRect(wx - bW / 2, wy - 170, bW, 194);
-      ctx.strokeStyle = '#fde047';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.ellipse(wx, wy + 18, 30 * (1.2 - wr * 0.5), 11 * (1.2 - wr * 0.5), 0, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.font = '900 14px monospace';
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#7dd3fc';
-      ctx.fillText('✨ 워프 합류!', wx, wy - 44);
-      ctx.restore();
-    }
-
-    const em1 = s.e1 || (NET.p1Emote.timer > 0 ? NET.p1Emote.text : '');
-    const em2 = s.e2 || (NET.p2Emote.timer > 0 ? NET.p2Emote.text : '');
-    if (em1) drawCoopEmoteBubble(Math.floor(GUEST_SMOOTH.p1x - camX), Math.floor(GUEST_SMOOTH.p1y - camY), em1, '#f59e0b');
-    if (em2) drawCoopEmoteBubble(Math.floor(GUEST_SMOOTH.p2x - camX), Math.floor(GUEST_SMOOTH.p2y - camY), em2, '#38bdf8');
-    ctx.restore();
-
-    // 10. Off-Screen Directional Edge Arrow pointing to 1P Buddy!
-    const p1sx = (GUEST_SMOOTH.p1x - camX) * zoom;
-    const p1sy = (GUEST_SMOOTH.p1y - camY) * zoom;
-    if (p1sx < 16 || p1sx > viewW - 16 || p1sy < 74 || p1sy > viewH - 16) {
-      const ang = Math.atan2(p1sy - viewH / 2, p1sx - viewW / 2);
-      const ex = Math.max(28, Math.min(viewW - 28, viewW / 2 + Math.cos(ang) * (viewW * 0.45)));
-      const ey = Math.max(98, Math.min(viewH - 36, viewH / 2 + Math.sin(ang) * (viewH * 0.43)));
-      ctx.save();
-      ctx.translate(ex, ey);
-      ctx.fillStyle = 'rgba(35, 19, 8, 0.9)';
-      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.save(); ctx.rotate(ang);
-      ctx.fillStyle = '#fde047';
-      ctx.beginPath(); ctx.moveTo(23, 0); ctx.lineTo(15, -6); ctx.lineTo(15, 6); ctx.closePath(); ctx.fill();
-      ctx.restore();
-      ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#fde047'; ctx.fillText('1P', 0, 1);
-      ctx.restore();
     }
   }
 
@@ -13518,8 +13399,7 @@
             BGM.syncForCurrentScreen();
             showToast(`👥 2인 온라인 협동 시작! 방장 [${NET.peerName}]과 함께 싸우세요!`);
           } else if (msg.t === 'snap') {
-            NET.lastSnap = msg;
-            NET.lastSnapAt = performance.now();
+            applyGuestSnapshot(msg);
           } else if (msg.t === 'emote' && typeof msg.text === 'string') {
             NET.p1Emote = { text: msg.text.slice(0, 24), timer: 3.5 };
             SFX.slotLock();
