@@ -8198,27 +8198,40 @@
     // 9. 스크래처 회오리 (공전 칼날) -> Lv.10 궁극: 초강력 캣타워 토네이도
     if (sk.scratch > 0 && !fused.scratch) {
       const isUlt = sk.scratch >= MAX_SKILL_LV;
-      state.orbitAngle += dt * (isUlt ? 5.6 : (3.1 + sk.scratch * 0.2));
-      p.cooldowns.scratch -= dt * st.atkSpd;
-      if (p.cooldowns.scratch <= 0) {
-        p.cooldowns.scratch = isUlt ? 0.22 : 0.30;
-        const count = isUlt ? 5 : Math.min(4, 1 + Math.floor(sk.scratch / 3));
-        let scratchHit = false;
-        const orbitR = isUlt ? 118 : (68 + sk.scratch * 4.5);
-        const dmg = isUlt ? 30 : (6 + sk.scratch * 2.4);
+      state.orbitAngle += dt * (isUlt ? 5.6 : (3.1 + sk.scratch * 0.2)) * st.atkSpd;
+      const count = isUlt ? 5 : Math.min(4, 1 + Math.floor(sk.scratch / 3));
+      const orbitR = isUlt ? 118 : (68 + sk.scratch * 4.5);
+      const hitRad = isUlt ? 32 : 26;
+      const dmg = isUlt ? 30 : (6 + sk.scratch * 2.4);
+      const hitCd = (isUlt ? 0.18 : 0.26) / Math.max(0.5, st.atkSpd);
+      let scratchHit = false;
+      for (let i = state.enemies.length - 1; i >= 0; i--) {
+        const e = state.enemies[i];
+        if (e._scratchCd > 0) {
+          e._scratchCd -= dt;
+          continue;
+        }
+        let touched = false;
         for (let k = 0; k < count; k++) {
           const ang = state.orbitAngle + (Math.PI * 2 * k) / count;
           const ox = p.x + Math.cos(ang) * orbitR;
           const oy = p.y + Math.sin(ang) * orbitR;
-          for (let i = state.enemies.length - 1; i >= 0; i--) {
-            const e = state.enemies[i];
-            if (Math.hypot(e.x - ox, e.y - oy) <= (isUlt ? 24 : 18) + e.radius) {
-              scratchHit = true;
-              if (damageEnemy(e, dmg, st, 'claw')) state.enemies.splice(i, 1);
-            }
+          if (Math.hypot(e.x - ox, e.y - oy) <= hitRad + e.radius) {
+            touched = true;
+            break;
           }
         }
-        if (scratchHit) SFX.skScratch();
+        if (touched) {
+          e._scratchCd = hitCd;
+          scratchHit = true;
+          if (damageEnemy(e, dmg, st, 'scratch')) state.enemies.splice(i, 1);
+        }
+      }
+      if (scratchHit && p.cooldowns.scratch <= 0) {
+        p.cooldowns.scratch = 0.14;
+        SFX.skScratch();
+      } else if (p.cooldowns.scratch > 0) {
+        p.cooldowns.scratch -= dt;
       }
     }
 
@@ -8306,30 +8319,41 @@
     if (sk.feather > 0 && !fused.feather) {
       const isUlt = sk.feather >= MAX_SKILL_LV;
       state.featherSwing.phase += dt * (isUlt ? 6.5 : (4.0 + sk.feather * 0.2)) * st.atkSpd;
-      state.featherSwing.hitCooldown -= dt;
-      if (state.featherSwing.hitCooldown <= 0) {
-        state.featherSwing.hitCooldown = isUlt ? 0.16 : 0.22;
-        const rodLen = isUlt ? 190 : (118 + sk.feather * 7.5);
-        const dmg = isUlt ? 46 : (10 + sk.feather * 3.4);
-        const swingAng = (p.facing > 0 ? 0 : Math.PI) + Math.sin(state.featherSwing.phase) * 1.25;
-        const lures = isUlt ? [swingAng, swingAng + Math.PI] : [swingAng];
-        let featherHit = false;
-        lures.forEach(a => {
+      const rodLen = isUlt ? 190 : (118 + sk.feather * 7.5);
+      const dmg = isUlt ? 46 : (10 + sk.feather * 3.4);
+      const swingAng = (p.facing > 0 ? 0 : Math.PI) + Math.sin(state.featherSwing.phase) * 1.25;
+      const lures = isUlt ? [swingAng, swingAng + Math.PI] : [swingAng];
+      const lineThickness = isUlt ? 24 : 18;
+      const lureRadius = isUlt ? 48 : 38;
+      const fCd = (isUlt ? 0.15 : 0.22) / Math.max(0.5, st.atkSpd);
+      let featherHit = false;
+      for (let i = state.enemies.length - 1; i >= 0; i--) {
+        const e = state.enemies[i];
+        if (e._featherCd > 0) {
+          e._featherCd -= dt;
+          continue;
+        }
+        let hit = false;
+        for (let li = 0; li < lures.length; li++) {
+          const a = lures[li];
           const lx = p.x + Math.cos(a) * rodLen;
           const ly = p.y + Math.sin(a) * rodLen;
-          const lineThickness = isUlt ? 22 : 16;
-          const lureRadius = isUlt ? 46 : 36;
-          for (let i = state.enemies.length - 1; i >= 0; i--) {
-            const e = state.enemies[i];
-            const dLine = distToSegment(e.x, e.y, p.x, p.y, lx, ly);
-            const dLure = Math.hypot(e.x - lx, e.y - ly);
-            if (dLine <= lineThickness + e.radius || dLure <= lureRadius + e.radius) {
-              featherHit = true;
-              if (damageEnemy(e, dmg, st, 'feather')) state.enemies.splice(i, 1);
-            }
+          if (distToSegment(e.x, e.y, p.x, p.y, lx, ly) <= lineThickness + e.radius || Math.hypot(e.x - lx, e.y - ly) <= lureRadius + e.radius) {
+            hit = true;
+            break;
           }
-        });
-        if (featherHit) SFX.skFeather();
+        }
+        if (hit) {
+          e._featherCd = fCd;
+          featherHit = true;
+          if (damageEnemy(e, dmg, st, 'feather')) state.enemies.splice(i, 1);
+        }
+      }
+      if (featherHit && state.featherSwing.hitCooldown <= 0) {
+        state.featherSwing.hitCooldown = 0.15;
+        SFX.skFeather();
+      } else if (state.featherSwing.hitCooldown > 0) {
+        state.featherSwing.hitCooldown -= dt;
       }
     }
 
