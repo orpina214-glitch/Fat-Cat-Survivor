@@ -5641,6 +5641,7 @@
   }
 
   function openShop() {
+    if (NET.active && NET.role === 'host') sendCoopEvent('shop', { stage: state.stage, gold: Math.floor(state.gold) });
     state.mode = 'shop';
     setActiveOverlay('shopOverlay');
     document.getElementById('hud').classList.remove('active');
@@ -6428,6 +6429,7 @@
 
   // Step 1 on Level-Up: Pick 1 of 3 skills -> Decide Safe (+1Lv) or Gamble (+3Lv / Loss: random skill -1Lv)
   function openLevelUpGame() {
+    if (NET.active && NET.role === 'host') sendCoopEvent('levelup');
     const avail = getUpgradeableSkills();
     if (avail.length === 0) {
       const st = computePlayerStats();
@@ -7063,6 +7065,9 @@
       });
       fusedInfo = { u1, u2, suDef };
     }
+    if (NET.active && NET.role === 'guest' && NET.conn && NET.conn.open) {
+      try { NET.conn.send({ t: 'gact', skillId, gain }); } catch (e) {}
+    }
     return { sk, newLv, evolvedNow, fusedInfo };
   }
 
@@ -7266,6 +7271,7 @@
   }
 
   function openLotteryShopModal() {
+    if (NET.active && NET.role === 'host') sendCoopEvent('lottery');
     state.mode = 'bundle';
     lotteryState.activeTicket = null;
     lotteryState.revealed = [false, false, false];
@@ -7278,6 +7284,7 @@
   }
 
   function openTreasureBoxModal() {
+    if (NET.active && NET.role === 'host') sendCoopEvent('treasure');
     const avail = getUpgradeableSkills();
     if (avail.length === 0) {
       const bonus = Math.round(120 * computePlayerStats().goldMult);
@@ -7350,6 +7357,7 @@
   }
 
   function openSkillBundleModal() {
+    if (NET.active && NET.role === 'host') sendCoopEvent('bundle');
     const avail = getUpgradeableSkills();
     if (avail.length === 0) {
       const bonus = Math.round(150 * computePlayerStats().goldMult);
@@ -7588,6 +7596,7 @@
     state.player.revivesUsed = 0;
     Object.keys(state.player.cooldowns).forEach(k => { state.player.cooldowns[k] = 0.2; });
 
+    if (NET.active && NET.role === 'host') sendCoopEvent('resume', { stage: state.stage, gold: Math.floor(state.gold) });
     recordCodex('biomes', getCurrentBiome().id);
     setActiveOverlay(null);
     document.getElementById('hud').classList.add('active');
@@ -8723,7 +8732,7 @@
         state.treasureBoxes.splice(i, 1);
         continue;
       }
-      if (Math.hypot(p.x - tb.x, p.y - tb.y) < 42) {
+      if (Math.hypot(p.x - tb.x, p.y - tb.y) < 42 || (NET.active && state.p2 && !state.p2.downed && Math.hypot(state.p2.x - tb.x, state.p2.y - tb.y) < 42)) {
         state.treasureBoxes.splice(i, 1);
         SFX.buy();
         openTreasureBoxModal();
@@ -8756,7 +8765,7 @@
         state.lotteryShops.splice(i, 1);
         continue;
       }
-      if (Math.hypot(p.x - ls.x, p.y - ls.y) < 46) {
+      if (Math.hypot(p.x - ls.x, p.y - ls.y) < 46 || (NET.active && state.p2 && !state.p2.downed && Math.hypot(state.p2.x - ls.x, state.p2.y - ls.y) < 46)) {
         state.lotteryShops.splice(i, 1);
         SFX.buy();
         openLotteryShopModal();
@@ -8820,9 +8829,10 @@
         state.altars.splice(i, 1);
         continue;
       }
-      if (Math.hypot(p.x - al.x, p.y - al.y) < 46) {
+      if (Math.hypot(p.x - al.x, p.y - al.y) < 46 || (NET.active && state.p2 && !state.p2.downed && Math.hypot(state.p2.x - al.x, state.p2.y - al.y) < 46)) {
         state.altars.splice(i, 1);
         SFX.boom();
+        if (NET.active && NET.role === 'host') sendCoopEvent('altar');
         state.mode = 'bundle';
         setActiveOverlay('altarOverlay');
         return;
@@ -11023,7 +11033,11 @@
   document.getElementById('btnShopMute').addEventListener('click', toggleMute);
 
   document.getElementById('btnStartStage').addEventListener('click', () => {
-    SFX.init();
+    SFX.init(true);
+    if (NET.active && NET.role === 'guest') {
+      showToast('⏳ 방장(1P)이 출격 버튼을 누르면 함께 다음 스테이지로 출격해요!');
+      return;
+    }
     if (state.inMobileShop) {
       // Resume ongoing Endless Mode battle right where we left off!
       const st = computePlayerStats();
@@ -12611,12 +12625,23 @@
     });
   }
 
+  const NET_SPRITE_CACHE = {};
   function makeCatSpritesForId(catId) {
-    const def = CAT_CHARACTERS.find(c => c.id === catId) || CAT_CHARACTERS[0];
-    return {
+    const key = catId || 'cheese';
+    if (NET_SPRITE_CACHE[key]) return NET_SPRITE_CACHE[key];
+    const def = CAT_CHARACTERS.find(c => c.id === key) || CAT_CHARACTERS[0];
+    NET_SPRITE_CACHE[key] = {
       cat1: createSpriteCanvas(CAT_MAT_1, def.pal, 3),
       cat2: createSpriteCanvas(CAT_MAT_2, def.pal, 3)
     };
+    return NET_SPRITE_CACHE[key];
+  }
+
+  function sendCoopEvent(kind, extra = {}) {
+    if (!NET.active || NET.role !== 'host' || !NET.conn || !NET.conn.open) return;
+    try {
+      NET.conn.send({ t: 'ev', kind, gold: Math.floor(state.gold), stage: state.stage, ...extra });
+    } catch (e) {}
   }
 
   function closeCoopConnection(silent = false) {
@@ -12716,7 +12741,7 @@
         if (best) {
           p2.cdPunch = 0.62;
           const a = Math.atan2(best.y - p2.y, best.x - p2.x);
-          const d2 = Math.round((12 + p1.level * 2.5) * st.dmgMult);
+          const d2 = Math.round((12 + p1.level * 2.5 + (p2.bonusPower || 0)) * st.dmgMult);
           state.projectiles.push({
             kind: 'laser', x: p2.x, y: p2.y,
             vx: Math.cos(a) * 420, vy: Math.sin(a) * 420,
@@ -12752,10 +12777,34 @@
         }
       }
 
-      // 2P Pickups (XP & Gold shared!)
+      // 2P Pickups (XP, Gold, Heal, Magnet, Skill Bundle shared!)
       const pickR = 72 * st.pickupRange;
       for (const gem of state.xpGems) {
         if (Math.hypot(gem.x - p2.x, gem.y - p2.y) < pickR) gem.magnetized = true;
+      }
+      for (let fi = state.fieldItems.length - 1; fi >= 0; fi--) {
+        const it = state.fieldItems[fi];
+        if (Math.hypot(it.x - p2.x, it.y - p2.y) < 34) {
+          state.fieldItems.splice(fi, 1);
+          if (it.type === 'gold') {
+            const amt = Math.round((it.val || 10) * st.goldMult);
+            state.gold += amt;
+            state.stageGoldEarned += amt;
+            SFX.coin();
+          } else if (it.type === 'heal') {
+            p2.hp = Math.min(p2.maxHp, p2.hp + Math.round(p2.maxHp * 0.25));
+            p1.hp = Math.min(p1.maxHp, p1.hp + Math.round(p1.maxHp * 0.15));
+            SFX.heal();
+          } else if (it.type === 'magnet') {
+            state.xpGems.forEach(g => { g.magnetized = true; });
+            SFX.magnet();
+            showToast('🧲 2P가 전체 자석을 획득했어요!');
+          } else if (it.type === 'skill_bundle') {
+            SFX.uniqueFanfare();
+            openSkillBundleModal();
+            return;
+          }
+        }
       }
     }
 
@@ -12814,7 +12863,11 @@
           bo: state.bossOrbs.slice(0, 35).map(ob => [Math.round(ob.x), Math.round(ob.y), ob.radius || 7, ob.color || '#e879f9']),
           xpG: state.xpGems.slice(0, 40).map(g => [Math.round(g.x), Math.round(g.y)]),
           e1: NET.p1Emote.timer > 0 ? NET.p1Emote.text : '',
-          e2: NET.p2Emote.timer > 0 ? NET.p2Emote.text : ''
+          e2: NET.p2Emote.timer > 0 ? NET.p2Emote.text : '',
+          fi: state.fieldItems.slice(0, 30).map(it => [it.type, Math.round(it.x), Math.round(it.y)]),
+          tb: state.treasureBoxes.map(b => [Math.round(b.x), Math.round(b.y), Math.ceil(b.life)]),
+          ls: state.lotteryShops.map(b => [Math.round(b.x), Math.round(b.y), Math.ceil(b.life)]),
+          al: state.altars.map(b => [Math.round(b.x), Math.round(b.y), Math.ceil(b.life)])
         });
       } catch (e) {}
     }
@@ -12864,61 +12917,134 @@
     }
   }
 
+  const GUEST_SMOOTH = { p1x: 0, p1y: 0, p2x: 56, p2y: 0, init: false };
+
   function renderCoopGuestWorld() {
     const s = NET.lastSnap;
+    if (!GUEST_SMOOTH.init) {
+      GUEST_SMOOTH.p1x = s.p1[0]; GUEST_SMOOTH.p1y = s.p1[1];
+      GUEST_SMOOTH.p2x = s.p2[0]; GUEST_SMOOTH.p2y = s.p2[1];
+      GUEST_SMOOTH.init = true;
+    } else {
+      // Silky 60fps interpolation toward latest 20Hz snapshot!
+      GUEST_SMOOTH.p1x += (s.p1[0] - GUEST_SMOOTH.p1x) * 0.35;
+      GUEST_SMOOTH.p1y += (s.p1[1] - GUEST_SMOOTH.p1y) * 0.35;
+      GUEST_SMOOTH.p2x += (s.p2[0] - GUEST_SMOOTH.p2x) * 0.42;
+      GUEST_SMOOTH.p2y += (s.p2[1] - GUEST_SMOOTH.p2y) * 0.42;
+    }
+
     const zoom = getMobileZoom();
     const effW = viewW / zoom;
     const effH = viewH / zoom;
-    const camX = s.p2[0] - effW / 2;
-    const camY = s.p2[1] - effH / 2;
+    const camX = GUEST_SMOOTH.p2x - effW / 2;
+    const camY = GUEST_SMOOTH.p2y - effH / 2;
+    const tSec = performance.now() * 0.001;
 
     ctx.save();
     ctx.scale(zoom, zoom);
-    const biome = BIOMES.find(b => b.id === s.bm) || BIOMES[0];
-    ctx.fillStyle = biome.bg || '#1e2b1d';
-    ctx.fillRect(0, 0, effW, effH);
-    // Subtle pixel tile grid
-    ctx.strokeStyle = 'rgba(255,255,255,0.05)';
-    ctx.lineWidth = 1;
-    const offX = -(camX % 64), offY = -(camY % 64);
-    for (let x = offX; x < effW; x += 64) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, effH); ctx.stroke(); }
-    for (let y = offY; y < effH; y += 64) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(effW, y); ctx.stroke(); }
 
-    // XP Gems
-    ctx.fillStyle = '#38bdf8';
+    // Real 48x48 Biome-Themed Pixel Tile Background (matches Host across all 10 biomes!)
+    const biome = BIOMES.find(b => b.id === s.bm) || BIOMES[0];
+    const tile = 48;
+    const startCol = Math.floor(camX / tile) - 1;
+    const endCol = startCol + Math.ceil(effW / tile) + 3;
+    const startRow = Math.floor(camY / tile) - 1;
+    const endRow = startRow + Math.ceil(effH / tile) + 3;
+    for (let r = startRow; r <= endRow; r++) {
+      for (let c = startCol; c <= endCol; c++) {
+        const sx = Math.floor(c * tile - camX);
+        const sy = Math.floor(r * tile - camY);
+        const alt = ((r + c) & 1) === 0;
+        ctx.fillStyle = alt ? (biome.tileA || '#283618') : (biome.tileB || '#222e14');
+        ctx.fillRect(sx, sy, tile, tile);
+        const h = ((r * 73856093) ^ (c * 19349663)) >>> 0;
+        if (h % 5 === 0) {
+          ctx.fillStyle = biome.accent || 'rgba(255,255,255,0.12)';
+          ctx.fillRect(sx + (h % 28) + 6, sy + ((h >> 4) % 28) + 6, 6, 4);
+        }
+      }
+    }
+
+    // XP Gems (glowing pixel diamonds)
     (s.xpG || []).forEach(([gx, gy]) => {
-      ctx.fillRect(Math.floor(gx - camX) - 3, Math.floor(gy - camY) - 3, 6, 6);
+      const sx = Math.floor(gx - camX), sy = Math.floor(gy - camY);
+      ctx.fillStyle = '#0284c7'; ctx.fillRect(sx - 4, sy - 4, 8, 8);
+      ctx.fillStyle = '#7dd3fc'; ctx.fillRect(sx - 2, sy - 2, 4, 4);
     });
-    // Enemies
+
+    // Field Items (Gold, Heal, Magnet, Skill Bundle)
+    (s.fi || []).forEach(([tp, ix, iy]) => {
+      const sx = Math.floor(ix - camX), sy = Math.floor(iy - camY + Math.sin(tSec * 5 + ix) * 2.5);
+      const ic = tp === 'gold' ? '🪙' : tp === 'heal' ? '🍖' : tp === 'magnet' ? '🧲' : '🎁';
+      ctx.font = 'bold 18px monospace'; ctx.textAlign = 'center';
+      ctx.fillText(ic, sx, sy + 6);
+    });
+
+    // Treasure Boxes, Lottery Shops, Altars of Greed
+    (s.tb || []).forEach(([bx, by, lf]) => {
+      const tx = Math.floor(bx - camX), ty = Math.floor(by - camY + Math.sin(tSec * 4) * 3);
+      ctx.fillStyle = 'rgba(56,189,248,0.22)'; ctx.beginPath(); ctx.arc(tx, ty, 30, 0, Math.PI * 2); ctx.fill();
+      if (SPRITES.icons && SPRITES.icons.chest) ctx.drawImage(SPRITES.icons.chest, tx - 18, ty - 18, 36, 36);
+      ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#7dd3fc'; ctx.fillText(`💎 보물상자 (${lf}s)`, tx, ty - 24);
+    });
+    (s.ls || []).forEach(([bx, by, lf]) => {
+      const lx = Math.floor(bx - camX), ly = Math.floor(by - camY + Math.sin(tSec * 4) * 2.5);
+      ctx.fillStyle = 'rgba(244,114,182,0.22)'; ctx.beginPath(); ctx.arc(lx, ly, 36, 0, Math.PI * 2); ctx.fill();
+      ctx.font = 'bold 24px monospace'; ctx.textAlign = 'center'; ctx.fillText('🎟️', lx, ly + 8);
+      ctx.font = 'bold 11px monospace'; ctx.fillStyle = '#f9a8d4'; ctx.fillText(`🎟️ 복권상점 (${lf}s)`, lx, ly - 24);
+    });
+    (s.al || []).forEach(([bx, by, lf]) => {
+      const ax = Math.floor(bx - camX), ay = Math.floor(by - camY + Math.sin(tSec * 4) * 2.5);
+      ctx.fillStyle = 'rgba(239,68,68,0.22)'; ctx.beginPath(); ctx.arc(ax, ay, 36, 0, Math.PI * 2); ctx.fill();
+      ctx.font = 'bold 24px monospace'; ctx.textAlign = 'center'; ctx.fillText('⛩️', ax, ay + 8);
+      ctx.font = 'bold 11px monospace'; ctx.fillStyle = '#fca5a5'; ctx.fillText(`⛩️ 욕망의 제단 (${lf}s)`, ax, ay - 24);
+    });
+
+    // Enemies with Ground Shadows & Walk Bounce
     (s.en || []).forEach(([tp, ex, ey, hp, mhp, r, isB, isR, isG]) => {
       const sx = Math.floor(ex - camX), sy = Math.floor(ey - camY);
+      if (sx < -80 || sx > effW + 80 || sy < -80 || sy > effH + 80) return;
       const sp = SPRITES[tp] || SPRITES.mouse;
+      const bob = Math.abs(Math.sin(tSec * 7 + (ex + ey) * 0.03)) * (isB ? 3.5 : 2.2);
       ctx.fillStyle = 'rgba(0,0,0,0.38)';
       ctx.beginPath(); ctx.ellipse(sx, sy + r * 0.78, Math.max(6, r * 0.75), Math.max(3, r * 0.3), 0, 0, Math.PI * 2); ctx.fill();
       const sc = isB ? 1.45 : 1;
-      ctx.drawImage(sp, sx - (sp.width * sc) / 2, sy - (sp.height * sc) / 2, sp.width * sc, sp.height * sc);
+      ctx.drawImage(sp, sx - (sp.width * sc) / 2, sy - bob - (sp.height * sc) / 2, sp.width * sc, sp.height * sc);
+      if (isR || isG) {
+        ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+        ctx.fillStyle = '#fde047'; ctx.fillText(isG ? '🐀 황금쥐' : '⚠️ ★RARE', sx, sy - r - 14);
+      }
       if (isB || hp < mhp) {
         const bw = isB ? 52 : 24;
         ctx.fillStyle = '#0f172a'; ctx.fillRect(sx - bw / 2, sy - r - 10, bw, 4);
         ctx.fillStyle = isB ? '#e879f9' : '#ef4444'; ctx.fillRect(sx - bw / 2 + 1, sy - r - 9, Math.max(0, (bw - 2) * (hp / Math.max(1, mhp))), 2);
       }
     });
-    // Projectiles & Boss Orbs
+
+    // Projectiles & Boss Orbs with crisp pixel outline
     (s.pr || []).forEach(([x, y, r, col]) => {
-      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x - camX, y - camY, r, 0, Math.PI * 2); ctx.fill();
+      const px2 = x - camX, py2 = y - camY;
+      ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(px2, py2, r + 1.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(px2, py2, r, 0, Math.PI * 2); ctx.fill();
     });
     (s.bo || []).forEach(([x, y, r, col]) => {
-      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x - camX, y - camY, r, 0, Math.PI * 2); ctx.fill();
+      const bx2 = x - camX, by2 = y - camY;
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(bx2, by2, r + 1.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(bx2, by2, r, 0, Math.PI * 2); ctx.fill();
     });
-    // Draw 1P & 2P Cats
-    const drawNetCat = (arr, label, tagCol) => {
-      const cx = Math.floor(arr[0] - camX), cy = Math.floor(arr[1] - camY);
+
+    // Cached 1P & 2P Cats with Smooth Bounce & Rescue Ring!
+    const drawNetCat = (wx, wy, arr, label, tagCol) => {
+      const cx = Math.floor(wx - camX), cy = Math.floor(wy - camY);
       const spSet = makeCatSpritesForId(arr[8]);
-      const sp = (Math.floor(performance.now() * 0.008) % 2 === 0 || !arr[5]) ? spSet.cat1 : spSet.cat2;
+      const moving = !!arr[5];
+      const bob = moving ? Math.abs(Math.sin(tSec * 14)) * 4 : 0;
+      const sp = (moving && Math.floor(tSec * 8) % 2 === 1) ? spSet.cat2 : spSet.cat1;
       ctx.save();
       ctx.fillStyle = 'rgba(0,0,0,0.44)';
-      ctx.beginPath(); ctx.ellipse(cx, cy + 18, 15, 5, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.translate(cx, cy);
+      ctx.beginPath(); ctx.ellipse(cx, cy + 18, 15 - bob * 0.4, 5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.translate(cx, cy - bob);
       if (arr[4] < 0) ctx.scale(-1, 1);
       if (arr[6]) ctx.globalAlpha = 0.45;
       ctx.drawImage(sp, -sp.width / 2, -sp.height / 2);
@@ -12932,12 +13058,13 @@
         ctx.fillStyle = '#fde047'; ctx.fillText('😿 구조 필요!', cx, cy - 40);
       }
     };
-    drawNetCat(s.p1, `1P ${NET.peerName || '방장'}`, '#fde047');
-    drawNetCat(s.p2, '2P 나 (YOU)', '#7dd3fc');
+    drawNetCat(GUEST_SMOOTH.p1x, GUEST_SMOOTH.p1y, s.p1, `1P ${NET.peerName || '방장'}`, '#fde047');
+    drawNetCat(GUEST_SMOOTH.p2x, GUEST_SMOOTH.p2y, s.p2, '2P 나 (YOU)', '#7dd3fc');
+
     const em1 = s.e1 || (NET.p1Emote.timer > 0 ? NET.p1Emote.text : '');
     const em2 = s.e2 || (NET.p2Emote.timer > 0 ? NET.p2Emote.text : '');
-    if (em1) drawCoopEmoteBubble(Math.floor(s.p1[0] - camX), Math.floor(s.p1[1] - camY), em1, '#f59e0b');
-    if (em2) drawCoopEmoteBubble(Math.floor(s.p2[0] - camX), Math.floor(s.p2[1] - camY), em2, '#38bdf8');
+    if (em1) drawCoopEmoteBubble(Math.floor(GUEST_SMOOTH.p1x - camX), Math.floor(GUEST_SMOOTH.p1y - camY), em1, '#f59e0b');
+    if (em2) drawCoopEmoteBubble(Math.floor(GUEST_SMOOTH.p2x - camX), Math.floor(GUEST_SMOOTH.p2y - camY), em2, '#38bdf8');
     ctx.restore();
   }
 
@@ -12969,24 +13096,35 @@
     closeOverlayAnimated(document.getElementById('coopOverlay'));
   });
 
-  document.getElementById('btnCreateCoopRoom').addEventListener('click', async () => {
-    SFX.init(true);
-    closeCoopConnection(true);
-    setCoopStatus('📡 PeerJS 연결 모듈 불러오는 중...');
+  async function openCoopHostPeer(fixedDigits = null) {
     try {
       await ensurePeerJsLoaded();
-      const digits = String(randInt(1000, 9999));
+      const digits = fixedDigits || String(randInt(1000, 9999));
+      NET.roomDigits = digits;
       NET.roomCode = `CAT-${digits}`;
       const peerId = `fatcat-coop-${digits}`;
       NET.role = 'host';
+      if (NET.peer && !NET.peer.destroyed) {
+        try { NET.peer.destroy(); } catch (e) {}
+      }
       NET.peer = new window.Peer(peerId);
       NET.peer.on('open', () => {
         document.getElementById('coopRoomCodeText').textContent = NET.roomCode;
         document.getElementById('coopHostCodeBox').style.display = 'flex';
         document.getElementById('btnLaunchCoop').style.display = 'inline-flex';
-        document.getElementById('btnLaunchCoop').disabled = true;
-        setCoopStatus(`🏠 방 생성 완료! 친구에게 [${NET.roomCode}] 코드를 알려주세요!`);
-        SFX.slotWin();
+        if (!NET.active) document.getElementById('btnLaunchCoop').disabled = true;
+        setCoopStatus(`🏠 방 [${NET.roomCode}] 대기 중! 친구에게 코드를 보내고 기다려주세요!`);
+        if (!fixedDigits) SFX.slotWin();
+      });
+      NET.peer.on('disconnected', () => {
+        if (NET.role === 'host' && NET.peer && !NET.peer.destroyed && !NET.active) {
+          setCoopStatus(`🔄 방 [${NET.roomCode}] 재연결 중... (잠시만 기다려주세요)`);
+          setTimeout(() => {
+            if (NET.peer && NET.peer.disconnected && !NET.peer.destroyed) {
+              try { NET.peer.reconnect(); } catch (e) {}
+            }
+          }, 700);
+        }
       });
       NET.peer.on('connection', conn => {
         NET.conn = conn;
@@ -13011,6 +13149,11 @@
             NET.p2Emote = { text: msg.text.slice(0, 24), timer: 3.5 };
             SFX.slotLock();
             showToast(`💬 [2P ${NET.peerName}]: ${NET.p2Emote.text}`);
+          } else if (msg.t === 'gact') {
+            if (state.p2 && msg.skillId) {
+              state.p2.bonusPower = (state.p2.bonusPower || 0) + (msg.gain || 1) * 4;
+              showToast(`⬆️ 2P [${NET.peerName}] 스킬 강화 완료! (팀 화력 UP!)`);
+            }
           }
         });
         conn.on('close', () => {
@@ -13018,17 +13161,75 @@
           showToast('📡 2P 동료와의 연결이 끊겼습니다. 싱글로 계속하거나 타이틀로 이동할 수 있어요.');
         });
       });
-      NET.peer.on('error', () => {
+      NET.peer.on('error', err => {
+        const et = err && err.type ? err.type : '';
+        // Mobile app switch (e.g. KakaoTalk) drops background socket -> auto-recover same room code!
+        if (et === 'network' || et === 'socket-closed' || et === 'socket-error' || et === 'disconnected' || et === 'server-error') {
+          if (NET.role === 'host' && !NET.active && NET.roomDigits) {
+            setCoopStatus(`🔄 백그라운드 복귀 감지! 방 [${NET.roomCode}] 자동 복구 중...`);
+            setTimeout(() => {
+              if (NET.role === 'host' && !NET.active && !document.hidden) {
+                if (NET.peer && NET.peer.disconnected && !NET.peer.destroyed) {
+                  try { NET.peer.reconnect(); return; } catch (e) {}
+                }
+                openCoopHostPeer(NET.roomDigits);
+              }
+            }, 900);
+          }
+          return;
+        }
+        if (et === 'unavailable-id') {
+          if (fixedDigits) {
+            setCoopStatus(`🏠 방 [${NET.roomCode}] 유지 중! 친구의 입장을 기다리고 있어요.`);
+          } else {
+            openCoopHostPeer(null);
+          }
+          return;
+        }
         setCoopStatus('❌ 방 생성에 실패했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.');
       });
     } catch (e) {
       setCoopStatus('❌ 오프라인 환경이거나 네트워크가 차단되어 온라인 협동을 열 수 없어요.');
     }
+  }
+
+  // Auto-recover Host room when returning from KakaoTalk / other mobile apps!
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && NET.role === 'host' && !NET.active && NET.roomDigits) {
+      const coopOv = document.getElementById('coopOverlay');
+      if (coopOv && coopOv.classList.contains('active')) {
+        if (!NET.peer || NET.peer.destroyed) {
+          setCoopStatus(`🔄 방 [${NET.roomCode}] 자동 복구 중...`);
+          openCoopHostPeer(NET.roomDigits);
+        } else if (NET.peer.disconnected) {
+          setCoopStatus(`🔄 방 [${NET.roomCode}] 자동 재연결 중...`);
+          try { NET.peer.reconnect(); } catch (e) { openCoopHostPeer(NET.roomDigits); }
+        }
+      }
+    }
   });
 
-  document.getElementById('btnCopyCoopCode').addEventListener('click', () => {
+  document.getElementById('btnCreateCoopRoom').addEventListener('click', () => {
+    SFX.init(true);
+    closeCoopConnection(true);
+    setCoopStatus('📡 PeerJS 연결 모듈 불러오는 중...');
+    openCoopHostPeer(null);
+  });
+
+  document.getElementById('btnCopyCoopCode').addEventListener('click', async () => {
     SFX.init(true);
     if (!NET.roomCode) return;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: '뚱냥이 서바이벌 2인 협동',
+          text: `뚱냥이 서바이벌 같이 하자냥! 방 코드: ${NET.roomCode}`,
+          url: window.location.href
+        });
+        showToast(`📤 방 코드 [${NET.roomCode}] 공유 완료!`);
+        return;
+      } catch (e) {}
+    }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(NET.roomCode).then(() => showToast(`📋 방 코드 [${NET.roomCode}] 복사 완료!`)).catch(() => {});
     } else {
@@ -13089,6 +13290,34 @@
             NET.p1Emote = { text: msg.text.slice(0, 24), timer: 3.5 };
             SFX.slotLock();
             showToast(`💬 [1P ${NET.peerName}]: ${NET.p1Emote.text}`);
+          } else if (msg.t === 'ev') {
+            if (typeof msg.gold === 'number') state.gold = msg.gold;
+            if (typeof msg.stage === 'number') state.stage = msg.stage;
+            if (msg.kind === 'levelup') {
+              SFX.slotWin();
+              openLevelUpGame();
+            } else if (msg.kind === 'treasure') {
+              SFX.buy();
+              openTreasureBoxModal();
+            } else if (msg.kind === 'lottery') {
+              SFX.buy();
+              openLotteryShopModal();
+            } else if (msg.kind === 'bundle') {
+              SFX.uniqueFanfare();
+              openSkillBundleModal();
+            } else if (msg.kind === 'altar') {
+              SFX.boom();
+              state.mode = 'bundle';
+              setActiveOverlay('altarOverlay');
+            } else if (msg.kind === 'shop') {
+              refreshShopForStage();
+              openShop();
+            } else if (msg.kind === 'resume') {
+              state.mode = 'playing';
+              setActiveOverlay(null);
+              document.getElementById('hud').classList.add('active');
+              BGM.syncForCurrentScreen();
+            }
           }
         });
         conn.on('close', () => {
