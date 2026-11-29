@@ -2538,6 +2538,49 @@
       .title-submodes .pixel-btn { font-size: 11px !important; padding: 7px 3px !important; }
       .title-growth-grid .pixel-btn { font-size: 10.5px !important; }
     }
+
+    /* 10. Skill Level-Up Next-Level Stat Diff Pill */
+    .skill-upgrade-diff {
+      width: 100%;
+      margin-top: 4px;
+      padding: 4px 6px;
+      background: rgba(18, 10, 4, 0.72);
+      border: 1.5px solid #8a5e36;
+      border-radius: 4px;
+      font-size: 10.5px;
+      line-height: 1.45;
+      color: #fde68a !important;
+      font-weight: 800;
+      text-align: center;
+    }
+    .skill-upgrade-diff .up-val {
+      color: #4ade80 !important;
+      font-weight: 900;
+    }
+
+    /* 11. Synergy Tag Pill on Skill Cards & Inventory Bulk Controls */
+    .skill-syn-pill {
+      display: inline-block;
+      margin-top: 2px;
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-size: 10px;
+      font-weight: 900;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid #38bdf8;
+      color: #7dd3fc !important;
+    }
+    .skill-syn-pill.active {
+      background: rgba(74, 222, 128, 0.22);
+      border-color: #4ade80;
+      color: #86efac !important;
+    }
+    .inv-tools-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
   </style>
 </head>
 <body>
@@ -2863,12 +2906,26 @@
         </div>
       </div>
 
+      <!-- Blacksmith Forge (뚱냥이 대장간: +0 ~ +15강, 초궁극 15강 -> 초뚱냥궁극 진화!) -->
+      <div class="forge-panel">
+        <div class="section-head">
+          <h3 style="color:#fdba74;">🔨 뚱냥이 대장간 (최고 +15강 · 실패 시 파괴 없음)</h3>
+          <span class="section-sub" style="color:#fed7aa;">+6강까지 100% 성공 · +7강부터 실패확률 (실패 시 비용 증가) · 초궁극 +15강 → 👑 초뚱냥궁극 진화!</span>
+        </div>
+        <div id="forgeAnvil" class="forge-anvil">
+          <div style="color:#94a3b8;font-size:12px;">장착 장비나 인벤토리에서 [🔨강화] 버튼을 눌러 대장간에 올려주세요!</div>
+        </div>
+      </div>
+
       <!-- Synthesis Station & 100-Slot Inventory Box -->
       <div class="shop-grid">
         <div class="shop-section">
-          <div class="section-head">
+          <div class="section-head" style="flex-wrap:wrap;gap:6px;">
             <h3>📦 인벤토리 박스 (<span id="invCount">0</span> / 100)</h3>
-            <span class="section-sub">장착·합성 등록·판매 가능</span>
+            <div class="inv-tools-row">
+              <button id="btnSortInv" class="pixel-btn sm" style="padding:3px 7px;font-size:11px;">🔃 등급순 정렬</button>
+              <button id="btnBulkSellInv" class="pixel-btn sm gold" style="padding:3px 7px;font-size:11px;">🧹 일반·매직 일괄판매</button>
+            </div>
           </div>
           <div id="inventoryGrid" class="inv-grid"></div>
         </div>
@@ -2882,17 +2939,6 @@
             <span style="color:#fde047;font-weight:800;">유니크 3개 합성 시 100% 👑 초궁극 뚱냥템 진화!</span>
           </div>
           <button id="btnDoSynth" class="pixel-btn gamble" disabled>⚗️ 3개 합성하기!</button>
-        </div>
-      </div>
-
-      <!-- Blacksmith Forge (뚱냥이 대장간: +0 ~ +15강, 초궁극 15강 -> 초뚱냥궁극 진화!) -->
-      <div class="forge-panel">
-        <div class="section-head">
-          <h3 style="color:#fdba74;">🔨 뚱냥이 대장간 (최고 +15강 · 실패 시 파괴 없음)</h3>
-          <span class="section-sub" style="color:#fed7aa;">+6강까지 100% 성공 · +7강부터 실패확률 (실패 시 비용 증가) · 초궁극 +15강 → 👑 초뚱냥궁극 진화!</span>
-        </div>
-        <div id="forgeAnvil" class="forge-anvil">
-          <div style="color:#94a3b8;font-size:12px;">장착 장비나 인벤토리에서 [🔨강화] 버튼을 눌러 대장간에 올려주세요!</div>
         </div>
       </div>
     </div>
@@ -2960,6 +3006,7 @@
       <div class="codex-tabs">
         <button id="btnTabCodex" class="pixel-btn sm primary">📖 수집 도감</button>
         <button id="btnTabAch" class="pixel-btn sm">🏆 업적 & 보상</button>
+        <button id="btnTabEndless" class="pixel-btn sm">🏅 무한 기록</button>
       </div>
       <div id="codexProgressBar" style="font-size:12px;font-weight:800;color:#fde047;"></div>
       <div id="codexBody" class="codex-body"></div>
@@ -3057,6 +3104,13 @@
             <div style="font-size:11px;color:#94a3b8;margin-top:2px;">전투 중 뚱냥이 개그 말풍선을 숨깁니다</div>
           </div>
           <button id="btnToggleHideQuips" class="pixel-btn sm" style="min-width:78px;">OFF</button>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;border-top:2px solid #332557;">
+          <div>
+            <div style="font-size:13px;font-weight:800;color:#7dd3fc;">📳 화면 흔들림 끄기</div>
+            <div style="font-size:11px;color:#94a3b8;margin-top:2px;">피격·피버 시 화면 진동 효과를 끕니다</div>
+          </div>
+          <button id="btnToggleNoShake" class="pixel-btn sm" style="min-width:78px;">OFF</button>
         </div>
       </div>
       <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
@@ -4622,11 +4676,71 @@
   ];
 
   const SKILL_SYNERGY_TAGS = {
-    punch: 'melee', scratch: 'melee', paw: 'melee', roar: 'melee',
+    punch: 'melee', scratch: 'melee', paw_stamp: 'melee', meow_shout: 'melee',
     yarn: 'proj', laser: 'proj', fishbone: 'proj', milk: 'proj',
     catnip: 'zone', tuna: 'zone', box: 'zone', hairball: 'zone',
-    bell: 'elem', lightning: 'elem', feather: 'elem'
+    bell: 'elem', churu_beam: 'elem', feather: 'elem'
   };
+
+  function calcSkillPreviewStats(id, lv) {
+    if (lv <= 0) return null;
+    const isUlt = lv >= MAX_SKILL_LV;
+    switch (id) {
+      case 'punch':      return { dmg: Math.round(isUlt ? 54 : 9 + lv * 3.8), cd: isUlt ? 0.44 : Math.max(0.52, 0.96 - lv * 0.045), cnt: isUlt ? 4 : 1 };
+      case 'yarn':       return { dmg: Math.round(isUlt ? 42 : 8 + lv * 3.2), cd: isUlt ? 0.85 : Math.max(0.95, 1.65 - lv * 0.06), cnt: isUlt ? 4 : (1 + Math.floor((lv - 1) / 3)) };
+      case 'catnip':     return { dmg: Math.round(isUlt ? 24 : 4 + lv * 2.0), cd: isUlt ? 0.36 : 0.50, rad: Math.round(isUlt ? 170 : 72 + lv * 9) };
+      case 'laser':      return { dmg: Math.round(isUlt ? 52 : 10 + lv * 3.9), cd: isUlt ? 0.52 : Math.max(0.65, 1.3 - lv * 0.055), cnt: isUlt ? 4 : (1 + Math.floor(lv / 4)), prc: isUlt ? 8 : (2 + Math.floor(lv / 3)) };
+      case 'fishbone':   return { dmg: Math.round(isUlt ? 46 : 9 + lv * 3.4), cd: isUlt ? 0.92 : Math.max(0.95, 1.75 - lv * 0.065), cnt: isUlt ? 6 : (1 + Math.floor(lv / 3)) };
+      case 'tuna':       return { dmg: Math.round(isUlt ? 76 : 15 + lv * 5.2), cd: isUlt ? 1.15 : Math.max(1.25, 2.3 - lv * 0.08), rad: Math.round(isUlt ? 105 : 54 + lv * 4.5) };
+      case 'hairball':   return { dmg: Math.round(isUlt ? 66 : 13 + lv * 4.6), cd: isUlt ? 1.05 : Math.max(1.15, 1.95 - lv * 0.07), cnt: isUlt ? 3 : 1, rad: Math.round(isUlt ? 102 : 52 + lv * 4.5) };
+      case 'bell':       return { dmg: Math.round(isUlt ? 52 : 9 + lv * 3.8), cd: isUlt ? 1.35 : Math.max(1.5, 2.4 - lv * 0.08), rad: Math.round(isUlt ? 175 : 88 + lv * 8) };
+      case 'scratch':    return { dmg: Math.round(isUlt ? 30 : 6 + lv * 2.4), cd: isUlt ? 0.22 : 0.30, cnt: isUlt ? 5 : Math.min(4, 1 + Math.floor(lv / 3)) };
+      case 'milk':       return { dmg: Math.round(isUlt ? 26 : 5 + lv * 2.1), cd: isUlt ? 0.54 : Math.max(0.65, 1.2 - lv * 0.045), cnt: isUlt ? 7 : (2 + Math.floor(lv / 3)) };
+      case 'box':        return { dmg: Math.round(isUlt ? 72 : 16 + lv * 5.0), cd: isUlt ? 1.2 : Math.max(1.4, 2.4 - lv * 0.08), cnt: isUlt ? 2 : 1 };
+      case 'churu_beam': return { dmg: Math.round(isUlt ? 58 : 12 + lv * 4.4), cd: isUlt ? 0.78 : Math.max(0.95, 1.75 - lv * 0.07), cnt: isUlt ? 5 : (1 + Math.floor(lv / 3)) };
+      case 'feather':    return { dmg: Math.round(isUlt ? 46 : 10 + lv * 3.4), cd: isUlt ? 0.45 : Math.max(0.55, 1.05 - lv * 0.045), rad: Math.round(isUlt ? 165 : 95 + lv * 7) };
+      case 'paw_stamp':  return { dmg: Math.round(isUlt ? 36 : 8 + lv * 2.8), cd: isUlt ? 0.55 : Math.max(0.7, 1.3 - lv * 0.05), rad: Math.round(isUlt ? 64 : 36 + lv * 2.5) };
+      case 'meow_shout': return { dmg: Math.round(isUlt ? 58 : 11 + lv * 4.4), cd: isUlt ? 1.1 : Math.max(1.25, 2.05 - lv * 0.07), rad: Math.round(isUlt ? 220 : 125 + lv * 9) };
+      default:           return { dmg: Math.round(10 + lv * 3), cd: 1.0 };
+    }
+  }
+
+  function getSkillUpgradePreviewHTML(skillId, curLv) {
+    if (curLv >= MAX_SKILL_LV) return '';
+    const nextLv = Math.min(MAX_SKILL_LV, curLv + 1);
+    const cur = calcSkillPreviewStats(skillId, curLv);
+    const nxt = calcSkillPreviewStats(skillId, nextLv);
+    if (!nxt) return '';
+    const parts = [];
+    if (!cur) {
+      parts.push(`⚔️ 피해 <span class="up-val">${nxt.dmg}</span>`);
+      parts.push(`⏱️ 쿨 <span class="up-val">${nxt.cd.toFixed(2)}s</span>`);
+      if (nxt.cnt && nxt.cnt > 1) parts.push(`🎯 개수 <span class="up-val">${nxt.cnt}</span>`);
+      if (nxt.rad) parts.push(`⭕ 범위 <span class="up-val">${nxt.rad}</span>`);
+    } else {
+      if (nxt.dmg !== cur.dmg) parts.push(`⚔️ 피해 ${cur.dmg}→<span class="up-val">${nxt.dmg}</span>`);
+      if (Math.abs(nxt.cd - cur.cd) >= 0.01) parts.push(`⏱️ 쿨 ${cur.cd.toFixed(2)}s→<span class="up-val">${nxt.cd.toFixed(2)}s</span>`);
+      if (nxt.cnt && cur.cnt && nxt.cnt !== cur.cnt) parts.push(`🎯 개수 ${cur.cnt}→<span class="up-val">${nxt.cnt}</span>`);
+      if (nxt.rad && cur.rad && nxt.rad !== cur.rad) parts.push(`⭕ 범위 ${cur.rad}→<span class="up-val">${nxt.rad}</span>`);
+      if (nxt.prc && cur.prc && nxt.prc !== cur.prc) parts.push(`⚡ 관통 ${cur.prc}→<span class="up-val">${nxt.prc}</span>`);
+    }
+    if (parts.length === 0) return '';
+    const synTag = SKILL_SYNERGY_TAGS[skillId];
+    let synHtml = '';
+    if (synTag) {
+      const def = SYNERGY_DEFS.find(d => d.id === synTag);
+      if (def) {
+        let cnt = 0;
+        Object.keys(state.player.skills || {}).forEach(sid => {
+          if ((state.player.skills[sid] || 0) > 0 && SKILL_SYNERGY_TAGS[sid] === synTag) cnt++;
+        });
+        const isDone = cnt >= def.req;
+        synHtml = `<div class="skill-syn-pill${isDone ? ' active' : ''}">${def.icon} ${def.name.replace(' 3셋', '')} ${cnt}/${def.req}${isDone ? ' ✅' : ''}</div>`;
+      }
+    }
+    const tag = nextLv >= MAX_SKILL_LV ? '★궁극: ' : `Lv.${nextLv}: `;
+    return `${synHtml}<div class="skill-upgrade-diff">${tag}${parts.join(' · ')}</div>`;
+  }
   const SYNERGY_DEFS = [
     { id: 'melee', icon: '🥊', name: '근접 3셋', desc: '공격력 +15% · 재생 +2/s', req: 3, apply: s => { s.dmgMult += 0.15; s.hpRegen += 2; } },
     { id: 'proj',  icon: '🎯', name: '투사체 3셋', desc: '공속 +15% · 치명타 +10%', req: 3, apply: s => { s.atkSpd += 0.15; s.critChance += 0.10; } },
@@ -5144,7 +5258,8 @@
       achievements: [],
       selectedCat: 'cheese',
       unlockedCats: ['cheese'],
-      dailyClaimedDate: ''
+      dailyClaimedDate: '',
+      endlessRecords: []
     };
   }
 
@@ -5168,7 +5283,8 @@
           achievements: Array.isArray(raw.achievements) ? raw.achievements : [],
           selectedCat: typeof raw.selectedCat === 'string' ? raw.selectedCat : 'cheese',
           unlockedCats: Array.isArray(raw.unlockedCats) && raw.unlockedCats.length ? raw.unlockedCats : ['cheese'],
-          dailyClaimedDate: typeof raw.dailyClaimedDate === 'string' ? raw.dailyClaimedDate : ''
+          dailyClaimedDate: typeof raw.dailyClaimedDate === 'string' ? raw.dailyClaimedDate : '',
+          endlessRecords: Array.isArray(raw.endlessRecords) ? raw.endlessRecords : []
         };
       }
     } catch (e) {}
@@ -6146,6 +6262,7 @@
         <div class="slot-skill-name">${sk.name}</div>
         <div class="slot-skill-lv">${curLv > 0 ? `현재 Lv.${curLv}/${MAX_SKILL_LV}` : 'NEW!'}</div>
         <div class="slot-skill-desc">${curLv >= MAX_SKILL_LV - 1 ? sk.ultDesc : sk.desc}</div>
+        ${getSkillUpgradePreviewHTML(sk.id, curLv)}
       `;
       grid.appendChild(card);
       drawIconToCanvas(card.querySelector('canvas'), sk.icon);
@@ -6374,6 +6491,7 @@
         <div class="slot-skill-name">${sk.name}</div>
         <div class="slot-skill-lv">${curLv > 0 ? `현재 Lv.${curLv}/${MAX_SKILL_LV}` : 'NEW!'}</div>
         <div class="slot-skill-desc">${curLv >= MAX_SKILL_LV - 1 ? sk.ultDesc : sk.desc}</div>
+        ${getSkillUpgradePreviewHTML(sk.id, curLv)}
       `;
       wrap.appendChild(card);
       drawIconToCanvas(card.querySelector('canvas'), sk.icon);
@@ -6437,6 +6555,7 @@
         <div class="slot-skill-name">${sk.name}</div>
         <div class="slot-skill-lv">${curLv > 0 ? `현재 Lv.${curLv}/${MAX_SKILL_LV}` : 'NEW!'}</div>
         <div class="slot-skill-desc">${curLv >= MAX_SKILL_LV - 1 ? sk.ultDesc : sk.desc}</div>
+        ${getSkillUpgradePreviewHTML(sk.id, curLv)}
       `;
       wrap.appendChild(card);
       drawIconToCanvas(card.querySelector('canvas'), sk.icon);
@@ -6597,6 +6716,7 @@
         <div class="slot-skill-name">${curLv >= MAX_SKILL_LV ? sk.ultName : sk.name}</div>
         <div class="slot-skill-lv">${lvLabel}</div>
         <div class="slot-skill-desc">${curLv >= MAX_SKILL_LV - 1 ? sk.ultDesc : sk.desc}</div>
+        ${getSkillUpgradePreviewHTML(sk.id, curLv)}
       `;
       drawIconToCanvas(node.querySelector('canvas'), sk.icon);
 
@@ -6789,6 +6909,7 @@
       checkAchievements();
       saveMeta();
       SFX.jackpot();
+      haptic([35, 25, 55, 25, 75]);
       document.querySelectorAll('#lotterySlots .scratch-slot').forEach(el => el.classList.add('win-glow'));
       banner.className = 'slot-result-banner show win';
       banner.innerHTML = `🎉 대박 당첨!! 3개 문양 일치! <b>+${prize.toLocaleString()}G</b> 획득!! 냐하하~!`;
@@ -6990,6 +7111,7 @@
         <div class="slot-skill-name">${sk.name}</div>
         <div class="slot-skill-lv">${curLv > 0 ? `Lv.${curLv} → Lv.${curLv + 1}` : 'NEW! (Lv.1)'}</div>
         <div class="slot-skill-desc">${curLv >= MAX_SKILL_LV - 1 ? sk.ultDesc : sk.desc}</div>
+        ${getSkillUpgradePreviewHTML(sk.id, curLv)}
         <button class="pixel-btn sm gold" style="margin-top:6px;" ${state.gold < cost ? 'disabled' : ''}>🪙 ${cost}G 구매</button>
       `;
       grid.appendChild(card);
@@ -7079,6 +7201,7 @@
         <div class="slot-skill-name">${sk.name}</div>
         <div class="slot-skill-lv">${lvLabel}</div>
         <div class="slot-skill-desc">${curLv >= MAX_SKILL_LV - 1 ? sk.ultDesc : sk.desc}</div>
+        ${getSkillUpgradePreviewHTML(sk.id, curLv)}
       `;
       grid.appendChild(card);
       drawIconToCanvas(card.querySelector('canvas'), sk.icon);
@@ -7464,7 +7587,12 @@
     ]
   };
 
-  const USER_PREFS = { hideCatLines: false };
+  const USER_PREFS = { hideCatLines: false, noShake: false };
+  function haptic(pat) {
+    try {
+      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(pat);
+    } catch (e) {}
+  }
 
   function sayCatLine(cat = 'general', force = false) {
     if (USER_PREFS.hideCatLines) return;
@@ -7488,6 +7616,7 @@
   }
 
   function triggerScreenShake(power = 9, dur = 0.22) {
+    if (USER_PREFS.noShake) return;
     if (power >= state.shakePower || state.shakeTime <= 0) {
       state.shakePower = power;
       state.shakeTime = dur;
@@ -7551,6 +7680,7 @@
         state.feverTimer = state.feverMax;
         state.feverTier = Math.floor(state.comboCount / 100);
         SFX.jackpot();
+        haptic([40, 30, 65]);
         triggerScreenShake(8, 0.25);
         state.superWaves.push({ x: state.player.x, y: state.player.y, radius: 18, maxRadius: 210, life: 0.45, maxLife: 0.45, color: '#fde047' });
         state.superWaves.push({ x: state.player.x, y: state.player.y, radius: 10, maxRadius: 155, life: 0.36, maxLife: 0.36, color: '#f472b6' });
@@ -8618,6 +8748,7 @@
           const taken = Math.max(1, Math.round(e.dmg - st.defense));
           p.hp -= taken;
           state.noHitTimer = 0;
+          haptic(32);
           p.invuln = 0.55;
           SFX.hurt();
           triggerScreenShake(11, 0.24);
@@ -8640,6 +8771,19 @@
               document.getElementById('hud').classList.remove('active');
               const goChuru = 5 + Math.floor(state.stageKills / 25) + state.stage * 2;
               META_DATA.churuPts += goChuru;
+              if (state.gameMode === 'endless') {
+                const catDef = CAT_CHARACTERS.find(c => c.id === META_DATA.selectedCat) || CAT_CHARACTERS[0];
+                META_DATA.endlessRecords.push({
+                  date: new Date().toISOString().slice(0, 10),
+                  cat: catDef.name,
+                  elapsedSec: Math.floor(state.endlessElapsed || state.stageElapsedSec || 0),
+                  kills: state.totalKills,
+                  maxCombo: state.maxCombo || 0,
+                  level: p.level
+                });
+                META_DATA.endlessRecords.sort((a, b) => b.elapsedSec - a.elapsedSec);
+                META_DATA.endlessRecords = META_DATA.endlessRecords.slice(0, 5);
+              }
               checkAchievements();
               saveMeta();
               showToast(`🐟 도전 보상 +${goChuru} 츄르 포인트 획득! (아지트에서 영구 강화 가능)`);
@@ -8763,6 +8907,7 @@
           const taken = Math.max(1, Math.round(ob.dmg - st.defense));
           p.hp -= taken;
           state.noHitTimer = 0;
+          haptic(32);
           p.invuln = 0.55;
           SFX.hurt();
           triggerScreenShake(9, 0.22);
@@ -8784,6 +8929,19 @@
               document.getElementById('hud').classList.remove('active');
               const goChuru = 5 + Math.floor(state.stageKills / 25) + state.stage * 2;
               META_DATA.churuPts += goChuru;
+              if (state.gameMode === 'endless') {
+                const catDef = CAT_CHARACTERS.find(c => c.id === META_DATA.selectedCat) || CAT_CHARACTERS[0];
+                META_DATA.endlessRecords.push({
+                  date: new Date().toISOString().slice(0, 10),
+                  cat: catDef.name,
+                  elapsedSec: Math.floor(state.endlessElapsed || state.stageElapsedSec || 0),
+                  kills: state.totalKills,
+                  maxCombo: state.maxCombo || 0,
+                  level: p.level
+                });
+                META_DATA.endlessRecords.sort((a, b) => b.elapsedSec - a.elapsedSec);
+                META_DATA.endlessRecords = META_DATA.endlessRecords.slice(0, 5);
+              }
               checkAchievements();
               saveMeta();
               showToast(`🐟 도전 보상 +${goChuru} 츄르 포인트 획득! (아지트에서 영구 강화 가능)`);
@@ -10817,6 +10975,8 @@
   function renderCodexModal() {
     document.getElementById('btnTabCodex').className = codexActiveTab === 'codex' ? 'pixel-btn sm primary' : 'pixel-btn sm';
     document.getElementById('btnTabAch').className = codexActiveTab === 'ach' ? 'pixel-btn sm primary' : 'pixel-btn sm';
+    const eTab = document.getElementById('btnTabEndless');
+    if (eTab) eTab.className = codexActiveTab === 'endless' ? 'pixel-btn sm primary' : 'pixel-btn sm';
     const body = document.getElementById('codexBody');
     const progEl = document.getElementById('codexProgressBar');
     if (codexActiveTab === 'codex') {
@@ -10857,6 +11017,26 @@
           }).join('')}</div>
         </div>
       `;
+    } else if (codexActiveTab === 'endless') {
+      const recs = META_DATA.endlessRecords || [];
+      progEl.textContent = `🏅 무한 모드 명예의 전당 (TOP ${recs.length} / 5)`;
+      if (recs.length === 0) {
+        body.innerHTML = `<div class="ach-row"><div style="font-size:12px;color:#f3d5a5;">아직 무한 모드 기록이 없어요! 무한 모드에 도전해 첫 기록을 남겨보세요 ♾️</div></div>`;
+      } else {
+        const medals = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣'];
+        body.innerHTML = recs.map((r, i) => {
+          const mm = String(Math.floor(r.elapsedSec / 60)).padStart(2, '0');
+          const ss = String(r.elapsedSec % 60).padStart(2, '0');
+          return `
+            <div class="ach-row ${i === 0 ? 'done' : ''}">
+              <div>
+                <div style="font-size:13px;font-weight:900;color:#fde047;">${medals[i] || `${i+1}.`} 생존 ${mm}:${ss} · ${r.cat} (Lv.${r.level})</div>
+                <div style="font-size:11px;color:#f3d5a5;">처치 ${r.kills.toLocaleString()}마리 · 최고 ${r.maxCombo} 콤보 · ${r.date}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
     } else {
       progEl.textContent = `🏆 업적 달성: ${META_DATA.achievements.length} / ${ACHIEVEMENTS.length} · 누적 처치 ${META_DATA.stats.totalKills.toLocaleString()}마리`;
       body.innerHTML = ACHIEVEMENTS.map(a => {
@@ -10901,6 +11081,7 @@
     state.dashCooldown = 4.0;
     state.player.invuln = Math.max(state.player.invuln, 0.30);
     SFX.skYarn();
+    haptic(18);
     addFloatText(state.player.x, state.player.y - 26, '💨 구르기!', '#7dd3fc', 13);
   }
   document.getElementById('btnDash').addEventListener('pointerdown', e => {
@@ -11237,6 +11418,57 @@
   });
   document.getElementById('btnTabCodex').addEventListener('click', () => { codexActiveTab = 'codex'; renderCodexModal(); });
   document.getElementById('btnTabAch').addEventListener('click', () => { codexActiveTab = 'ach'; renderCodexModal(); });
+  document.getElementById('btnTabEndless').addEventListener('click', () => { codexActiveTab = 'endless'; renderCodexModal(); });
+
+  // Screen Shake Toggle Handler
+  document.getElementById('btnToggleNoShake').addEventListener('click', () => {
+    SFX.init(true);
+    SFX.slotTick();
+    USER_PREFS.noShake = !USER_PREFS.noShake;
+    if (USER_PREFS.noShake) state.shakeTime = 0;
+    syncVolumeUI();
+    saveVolumePrefs();
+    showToast(USER_PREFS.noShake ? '📳 화면 흔들림 효과를 껐어요!' : '📳 화면 흔들림 효과를 켰어요!');
+  });
+
+  // Inventory Sort & Bulk-Sell Normal/Magic Handlers
+  const RARITY_ORDER = { hyper: 6, mythic: 5, unique: 4, rare: 3, magic: 2, normal: 1 };
+  document.getElementById('btnSortInv').addEventListener('click', () => {
+    SFX.init(true);
+    SFX.slotTick();
+    state.inventory.sort((a, b) => {
+      const rd = (RARITY_ORDER[b.rarity] || 0) - (RARITY_ORDER[a.rarity] || 0);
+      if (rd !== 0) return rd;
+      return (b.enhance || 0) - (a.enhance || 0);
+    });
+    renderShopUI();
+    showToast('🔃 인벤토리를 높은 등급·강화순으로 정렬했어요!');
+  });
+  document.getElementById('btnBulkSellInv').addEventListener('click', () => {
+    SFX.init(true);
+    const keep = [];
+    let soldCnt = 0;
+    let totalGold = 0;
+    const synthSet = new Set(state.synthSlotUids || []);
+    for (const it of state.inventory) {
+      const isProtected = synthSet.has(it.uid) || state.forgeTargetUid === it.uid;
+      if (!isProtected && (it.rarity === 'normal' || it.rarity === 'magic')) {
+        soldCnt++;
+        totalGold += Math.max(10, Math.round((it.price || 40) * 0.45));
+      } else {
+        keep.push(it);
+      }
+    }
+    if (soldCnt === 0) {
+      showToast('일괄 판매할 일반·매직 장비가 없어요! (합성/대장간 등록 템 제외)');
+      return;
+    }
+    state.inventory = keep;
+    state.gold += totalGold;
+    SFX.coin();
+    renderShopUI();
+    showToast(`🧹 일반·매직 장비 ${soldCnt}개 일괄 판매 완료! (+${totalGold.toLocaleString()}G)`);
+  });
 
   // PWA Dynamic Manifest & Pixel App Icon + Install Button
   let deferredPwaPrompt = null;
@@ -11312,6 +11544,11 @@
       qBtn.textContent = USER_PREFS.hideCatLines ? 'ON (숨김)' : 'OFF (표시)';
       qBtn.className = USER_PREFS.hideCatLines ? 'pixel-btn sm danger' : 'pixel-btn sm primary';
     }
+    const sBtn = document.getElementById('btnToggleNoShake');
+    if (sBtn) {
+      sBtn.textContent = USER_PREFS.noShake ? 'ON (끔)' : 'OFF (켬)';
+      sBtn.className = USER_PREFS.noShake ? 'pixel-btn sm danger' : 'pixel-btn sm primary';
+    }
   }
 
   function saveVolumePrefs() {
@@ -11319,7 +11556,8 @@
       localStorage.setItem('ddungnyang_vol_v1', JSON.stringify({
         sfx: SFX.sfxVol,
         bgm: SFX.bgmVol,
-        hideCatLines: !!USER_PREFS.hideCatLines
+        hideCatLines: !!USER_PREFS.hideCatLines,
+        noShake: !!USER_PREFS.noShake
       }));
     } catch (e) {}
   }
@@ -11330,6 +11568,7 @@
       if (typeof savedVol.sfx === 'number') SFX.sfxVol = Math.max(0, Math.min(1, savedVol.sfx));
       if (typeof savedVol.bgm === 'number') SFX.bgmVol = Math.max(0, Math.min(1, savedVol.bgm));
       if (typeof savedVol.hideCatLines === 'boolean') USER_PREFS.hideCatLines = savedVol.hideCatLines;
+      if (typeof savedVol.noShake === 'boolean') USER_PREFS.noShake = savedVol.noShake;
     }
   } catch (e) {}
   syncVolumeUI();
@@ -11443,6 +11682,7 @@
     SFX.sfxVol = 1.0;
     SFX.bgmVol = 1.0;
     USER_PREFS.hideCatLines = false;
+    USER_PREFS.noShake = false;
     syncVolumeUI();
     saveVolumePrefs();
     SFX.slotLock();
