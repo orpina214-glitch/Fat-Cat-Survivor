@@ -2750,7 +2750,7 @@
     <div class="pixel-box title-card">
       <!-- Top Utility Bar -->
       <div class="title-top-util">
-        <span style="font-size:11px;font-weight:900;color:#7c2d12;">📦 FAT CAT GAMES</span>
+        <span style="font-size:11px;font-weight:900;color:#7c2d12;">📦 FAT CAT GAMES · v2.6</span>
         <div class="title-util-icons">
           <button id="btnTitleMute" class="pixel-btn sm" title="소리 켜기/끄기">🔊</button>
           <button id="btnOpenTutorial" class="pixel-btn sm" title="초보자 가이드">📘</button>
@@ -7015,6 +7015,9 @@
   }
 
   function setActiveOverlay(id) {
+    if (id === null && typeof NET !== 'undefined' && NET.active && NET.role === 'guest' && NET.conn && NET.conn.open) {
+      try { NET.conn.send({ t: 'gdone' }); } catch (e) {}
+    }
     ['prologueOverlay', 'titleScreen', 'levelPickOverlay', 'slotOverlay', 'blackjackOverlay', 'diceOverlay', 'treasureOverlay', 'lotteryOverlay', 'altarOverlay', 'bundleOverlay', 'shopOverlay', 'pauseOverlay', 'stageClearOverlay', 'gameOverOverlay'].forEach(oid => {
       const el = document.getElementById(oid);
       if (!el) return;
@@ -8522,6 +8525,10 @@
     if (state.mode !== 'playing') return;
     if (NET.active && NET.role === 'guest') {
       updateCoopGuestTick(dt);
+      return;
+    }
+    if (NET.active && NET.role === 'host' && NET.guestBusy) {
+      // Wait for 2P to finish their skill/event modal before resuming combat!
       return;
     }
     const st = computePlayerStats();
@@ -12662,6 +12669,11 @@
     NET.p2Input.mx = 0;
     NET.p2Input.my = 0;
     NET.p2Input.dashReq = false;
+    if (kind === 'levelup' || kind === 'treasure' || kind === 'lottery' || kind === 'bundle' || kind === 'altar') {
+      NET.guestBusy = true;
+    } else if (kind === 'resume') {
+      NET.guestBusy = false;
+    }
     state.pointer.active = false;
     state.pointer.id = null;
     try {
@@ -12892,10 +12904,12 @@
     }
     if (p2.warpVfxTimer > 0) p2.warpVfxTimer = Math.max(0, p2.warpVfxTimer - dt);
 
-    // Send Full World Snapshot to Guest at 25Hz (40ms) with velocities for silky 60fps extrapolation!
+    // Send Viewport-Culled Lean Snapshot to Guest at 25Hz (40ms) with Backpressure Guard!
     NET.snapTimer -= dt;
     if (NET.snapTimer <= 0 && NET.conn && NET.conn.open) {
       NET.snapTimer = 0.04;
+      const dc = NET.conn.dataChannel;
+      if (dc && dc.bufferedAmount > 16384) return;
       const catnipR = (p1.skills.catnip > 0 && !p1.fusedSkills.catnip)
         ? (p1.skills.catnip >= MAX_SKILL_LV ? 195 : Math.round(78 + p1.skills.catnip * 12)) : 0;
       try {
@@ -12914,14 +12928,14 @@
           cnR: catnipR,
           p1: [Math.round(p1.x), Math.round(p1.y), Math.round(p1.hp), Math.round(p1.maxHp), p1.facing, p1.moving ? 1 : 0, state.p1Downed ? 1 : 0, Number((state.p1ReviveProg || 0).toFixed(1)), META_DATA.selectedCat, p1.isChubbyCat ? 1 : 0],
           p2: [Math.round(p2.x), Math.round(p2.y), Math.round(p2.hp), Math.round(p2.maxHp), p2.facing, p2.moving ? 1 : 0, p2.downed ? 1 : 0, Number((p2.reviveProg || 0).toFixed(1)), p2.catId, Number((p2.dashCooldown || 0).toFixed(1))],
-          en: state.enemies.slice(0, 75).map(e => {
+          en: state.enemies.filter(e => e.isBoss || e.isRare || e.isGoldenRat || (Math.abs(e.x - p2.x) < 620 && Math.abs(e.y - p2.y) < 620)).slice(0, 42).map(e => {
             const ea = Math.atan2(p1.y - e.y, p1.x - e.x);
             const ev = e.isGoldenRat ? -e.speed : e.speed;
             return [e.type, Math.round(e.x), Math.round(e.y), Math.round(e.hp), Math.round(e.maxHp), e.radius, e.isBoss ? 1 : 0, e.isRare ? 1 : 0, e.isGoldenRat ? 1 : 0, Math.round(Math.cos(ea) * ev), Math.round(Math.sin(ea) * ev)];
           }),
-          pr: state.projectiles.slice(0, 45).map(pr => [Math.round(pr.x), Math.round(pr.y), pr.radius || 6, pr.color || '#fde047', Math.round(pr.vx || 0), Math.round(pr.vy || 0)]),
-          bo: state.bossOrbs.slice(0, 35).map(ob => [Math.round(ob.x), Math.round(ob.y), ob.radius || 7, ob.color || '#e879f9', Math.round(ob.vx || 0), Math.round(ob.vy || 0)]),
-          xpG: state.xpGems.slice(0, 40).map(g => [Math.round(g.x), Math.round(g.y)]),
+          pr: state.projectiles.filter(pr => Math.abs(pr.x - p2.x) < 620 && Math.abs(pr.y - p2.y) < 620).slice(0, 26).map(pr => [Math.round(pr.x), Math.round(pr.y), pr.radius || 6, pr.color || '#fde047', Math.round(pr.vx || 0), Math.round(pr.vy || 0)]),
+          bo: state.bossOrbs.filter(ob => Math.abs(ob.x - p2.x) < 620 && Math.abs(ob.y - p2.y) < 620).slice(0, 22).map(ob => [Math.round(ob.x), Math.round(ob.y), ob.radius || 7, ob.color || '#e879f9', Math.round(ob.vx || 0), Math.round(ob.vy || 0)]),
+          xpG: state.xpGems.filter(g => Math.abs(g.x - p2.x) < 580 && Math.abs(g.y - p2.y) < 580).slice(0, 24).map(g => [Math.round(g.x), Math.round(g.y)]),
           e1: NET.p1Emote.timer > 0 ? NET.p1Emote.text : '',
           e2: NET.p2Emote.timer > 0 ? NET.p2Emote.text : '',
           fi: state.fieldItems.slice(0, 30).map(it => [it.type, Math.round(it.x), Math.round(it.y)]),
@@ -12955,8 +12969,9 @@
       const d = Math.hypot(dx, dy);
       if (d > 8) { mx = dx / d; my = dy / d; }
     }
-    // Gentle client-side prediction for instant 60fps 2P responsiveness!
-    if (GUEST_SMOOTH.init && (mx !== 0 || my !== 0)) {
+    // Gentle client-side prediction ONLY while Host is actively streaming (prevents drift while Host picks skills!)
+    const snapFresh = (performance.now() - (NET.lastSnapAt || 0)) < 250;
+    if (GUEST_SMOOTH.init && snapFresh && (mx !== 0 || my !== 0)) {
       const ml = Math.hypot(mx, my) || 1;
       const gSpd = 175 * computePlayerStats().moveSpd;
       GUEST_SMOOTH.p2x += (mx / ml) * gSpd * dt;
@@ -13365,6 +13380,8 @@
             NET.p2Emote = { text: msg.text.slice(0, 24), timer: 3.5 };
             SFX.slotLock();
             showToast(`💬 [2P ${NET.peerName}]: ${NET.p2Emote.text}`);
+          } else if (msg.t === 'gdone') {
+            NET.guestBusy = false;
           } else if (msg.t === 'gact') {
             if (state.p2 && msg.skillId) {
               state.p2.bonusPower = (state.p2.bonusPower || 0) + (msg.gain || 1) * 4;
@@ -13480,7 +13497,7 @@
       NET.role = 'guest';
       NET.peer = new window.Peer();
       NET.peer.on('open', () => {
-        const conn = NET.peer.connect(`fatcat-coop-${raw}`, { reliable: false });
+        const conn = NET.peer.connect(`fatcat-coop-${raw}`, { reliable: true });
         NET.conn = conn;
         conn.on('open', () => {
           NET.active = true;
