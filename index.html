@@ -8,6 +8,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="뚱냥이 서바이벌" />
+  <meta name="description" content="택배박스 밖 몬스터 군단을 쓸어버리는 100스테이지 도트 고양이 서바이벌 RPG! PC·모바일 무료 플레이." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="뚱냥이 서바이벌 - FAT CAT GAMES" />
+  <meta property="og:description" content="5종 고양이·15종 스킬·초궁극·15강 대장간·긁는 복권·오늘의 챌린지까지! PC·모바일에서 바로 즐기는 도트 서바이벌 게임." />
+  <meta name="twitter:card" content="summary" />
   <title>뚱냥이 서바이벌 - 도트 고양이 슬롯 서바이벌</title>
   <style>
     :root {
@@ -2581,6 +2586,124 @@
       flex-wrap: wrap;
       align-items: center;
     }
+
+    /* 12. 2-Player Online Co-op (PeerJS P2P) Lobby & 2x2 Submode Grid */
+    .title-submodes {
+      grid-template-columns: repeat(2, 1fr) !important;
+    }
+    .coop-section {
+      background: linear-gradient(180deg, #331f11 0%, #24140a 100%);
+      border: 2.5px solid #1e1007;
+      border-radius: 6px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+      color: #fef3c7 !important;
+    }
+    .coop-code-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #1b0f07;
+      border: 2px dashed #f59e0b;
+      border-radius: 5px;
+      padding: 8px 10px;
+    }
+    .coop-code-text {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #fde047 !important;
+    }
+    .coop-input-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .coop-input-row input {
+      flex: 1;
+      background: #fff8e7;
+      border: 2px solid #4a2c15;
+      border-radius: 4px;
+      padding: 7px 10px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 900;
+      color: #2b170a;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      text-align: center;
+    }
+    .coop-status-pill {
+      font-size: 12px;
+      font-weight: 800;
+      color: #7dd3fc !important;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1.5px solid #38bdf8;
+      border-radius: 4px;
+      padding: 6px 8px;
+      text-align: center;
+    }
+    .coop-status-pill.ready {
+      color: #86efac !important;
+      border-color: #4ade80;
+    }
+
+    /* 13. 2-Player Co-op Quick Emote Ping UI */
+    #coopEmoteWrap {
+      position: fixed;
+      right: 16px;
+      bottom: 102px;
+      display: none;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      z-index: 25;
+      pointer-events: auto;
+    }
+    #coopEmoteWrap.visible { display: flex; }
+    #btnCoopEmoteToggle {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fde047, #d97706);
+      border: 3px solid #2b170a;
+      box-shadow: 0 3px 0 #231207;
+      font-size: 22px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+    }
+    #coopEmoteMenu {
+      display: none;
+      grid-template-columns: repeat(2, auto);
+      gap: 5px;
+      background: rgba(54, 33, 17, 0.96);
+      border: 2.5px solid #2b170a;
+      border-radius: 7px;
+      padding: 6px;
+      box-shadow: 4px 4px 0 #1a0d05;
+    }
+    #coopEmoteMenu.open { display: grid; }
+    .coop-emote-btn {
+      background: #fff8e7;
+      color: #2b170a;
+      border: 2px solid #4a2c15;
+      border-radius: 5px;
+      padding: 5px 8px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+    .coop-emote-btn:active { transform: scale(0.94); background: #fde68a; }
   </style>
 </head>
 <body>
@@ -2653,6 +2776,7 @@
         <button id="btnStartGame" class="pixel-btn primary title-cta-main">⚔️ 모험 시작 (1~100 스테이지)</button>
         <div class="title-submodes">
           <button id="btnStartEndless" class="pixel-btn gamble">♾️ 무한 모드</button>
+          <button id="btnOpenCoop" class="pixel-btn primary" style="background:linear-gradient(180deg,#0284c7,#0369a1) !important;">👥 2인 협동</button>
           <button id="btnStartDaily" class="pixel-btn danger">📅 챌린지</button>
           <button id="btnOpenLoad" class="pixel-btn gold">📂 이어하기</button>
         </div>
@@ -2718,6 +2842,17 @@
         <span style="color:#38bdf8;">◆상자</span>
         <span style="color:#f87171;">■포차</span>
       </div>
+    </div>
+    <div id="coopEmoteWrap">
+      <div id="coopEmoteMenu">
+        <button class="coop-emote-btn" data-emote="🆘 살려줘냥!">🆘 살려줘냥!</button>
+        <button class="coop-emote-btn" data-emote="⏳ 잠깐만냥!">⏳ 잠깐만냥!</button>
+        <button class="coop-emote-btn" data-emote="💨 빨리빨리냥!">💨 빨리빨리냥!</button>
+        <button class="coop-emote-btn" data-emote="⚠️ 조심해냥!">⚠️ 조심해냥!</button>
+        <button class="coop-emote-btn" data-emote="💖 고마워냥!">💖 고마워냥!</button>
+        <button class="coop-emote-btn" data-emote="🎉 나이스냥!">🎉 나이스냥!</button>
+      </div>
+      <button id="btnCoopEmoteToggle" title="2인 협동 퀵 채팅 이모트">💬</button>
     </div>
     <button id="btnDash" title="긴급 구르기 회피 (Space / Shift)">
       <span style="font-size:18px;line-height:1;">💨</span>
@@ -3040,6 +3175,40 @@
       <div id="catSelectGrid" class="cat-grid"></div>
       <div style="display:flex;justify-content:center;">
         <button id="btnCloseCatSelect" class="pixel-btn primary">✕ 닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2-Player Online Co-op Lobby Modal (PeerJS P2P) -->
+  <div id="coopOverlay" class="overlay" style="z-index:48;">
+    <div class="pixel-box slot-modal" style="max-width:440px;">
+      <div class="slot-header">
+        <div class="slot-title">👥 2인 온라인 협동 (P2P)</div>
+        <button id="btnCloseCoop" class="pixel-btn sm">✕ 나가기</button>
+      </div>
+      <div class="slot-status" style="font-size:12px;">
+        싱글 모드와 별개로 친구와 <b>방 코드</b>로 연결해 함께 싸워요! 기절 시 옆에서 <b>3초 구조 부활</b> 가능!
+      </div>
+      <div id="coopStatusPill" class="coop-status-pill">방 만들기 또는 친구 방 코드 입력으로 접속하세요.</div>
+
+      <div class="coop-section">
+        <div style="font-size:13px;font-weight:900;color:#fde047;">🏠 1P 방장 · 방 만들기</div>
+        <div id="coopHostCodeBox" class="coop-code-box" style="display:none;">
+          <span id="coopRoomCodeText" class="coop-code-text">CAT-0000</span>
+          <button id="btnCopyCoopCode" class="pixel-btn sm gold">📋 복사</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button id="btnCreateCoopRoom" class="pixel-btn sm primary" style="flex:1;">🏠 방 코드 생성</button>
+          <button id="btnLaunchCoop" class="pixel-btn sm gold" style="flex:1;display:none;" disabled>⚔️ 2인 협동 출격!</button>
+        </div>
+      </div>
+
+      <div class="coop-section">
+        <div style="font-size:13px;font-weight:900;color:#7dd3fc;">🔗 2P 게스트 · 친구 방 참가</div>
+        <div class="coop-input-row">
+          <input id="coopJoinInput" type="text" maxlength="10" placeholder="예: 4821 또는 CAT-4821" />
+          <button id="btnJoinCoopRoom" class="pixel-btn sm primary">🚪 입장</button>
+        </div>
       </div>
     </div>
   </div>
@@ -4735,7 +4904,7 @@
           if ((state.player.skills[sid] || 0) > 0 && SKILL_SYNERGY_TAGS[sid] === synTag) cnt++;
         });
         const isDone = cnt >= def.req;
-        synHtml = `<div class="skill-syn-pill${isDone ? ' active' : ''}">${def.icon} ${def.name.replace(' 3셋', '')} ${cnt}/${def.req}${isDone ? ' ✅' : ''}</div>`;
+        synHtml = `<div class="skill-syn-pill${isDone ? ' active' : ''}">${def.icon} ${def.name.replace(' 3셋', '')} ${cnt}/${def.req}${isDone ? ' ✅' : ''} · ${def.desc}</div>`;
       }
     }
     const tag = nextLv >= MAX_SKILL_LV ? '★궁극: ' : `Lv.${nextLv}: `;
@@ -5186,6 +5355,9 @@
     noHitTimer: 0,
     stageGoldEarned: 0,
     stageMission: null,
+    p1Downed: false,
+    p1ReviveProg: 0,
+    p2: null,
     stageRerollsLeft: 2,
     superPhaseTimer: 0,
     superPhaseDone: false,
@@ -6002,7 +6174,7 @@
 
     closeOverlayAnimated(document.getElementById('saveLoadOverlay'));
     SFX.uniqueFanfare();
-    showToast(`📂 슬롯 ${idx + 1} 불러오기 완료! (STAGE ${state.stage})`);
+    showToast(idx === 'auto' ? `🔄 자동 저장 불러오기 완료! (STAGE ${state.stage})` : `📂 슬롯 ${idx + 1} 불러오기 완료! (STAGE ${state.stage})`);
     openShop();
   }
 
@@ -6013,6 +6185,26 @@
       : '이어서 플레이할 세이브 슬롯을 선택하세요.';
     const list = document.getElementById('saveSlotList');
     list.innerHTML = '';
+    if (mode === 'load') {
+      const ad = readSaveSlot('auto');
+      if (ad) {
+        const aRow = document.createElement('div');
+        aRow.className = 'save-slot-row occupied';
+        aRow.style.borderColor = '#4ade80';
+        aRow.innerHTML = `
+          <div style="min-width:0;flex:1;">
+            <div style="font-weight:900;font-size:13px;color:#86efac;">🔄 자동 저장 · ${ad.biomeName || ''} STAGE ${ad.stage}</div>
+            <div style="font-size:11px;color:#f3d5a5;margin-top:2px;">
+              Lv.${ad.player.level} · 🪙${ad.gold}G · 장비 ${ad.equipped.length}/6 · ${ad.savedAt}
+            </div>
+          </div>
+          <div style="display:flex;gap:5px;">
+            <button class="pixel-btn sm primary" data-sact="load-auto">불러오기</button>
+          </div>
+        `;
+        list.appendChild(aRow);
+      }
+    }
     for (let i = 0; i < MAX_SAVE_SLOTS; i++) {
       const d = readSaveSlot(i);
       const row = document.createElement('div');
@@ -6038,6 +6230,10 @@
       btn.addEventListener('click', () => {
         const act = btn.getAttribute('data-sact');
         const idx = Number(btn.getAttribute('data-sidx'));
+        if (act === 'load-auto') {
+          loadSaveSlot('auto');
+          return;
+        }
         if (act === 'save') {
           if (writeSaveSlot(idx)) {
             SFX.buy();
@@ -7310,6 +7506,7 @@
     if (clearedStage > META_DATA.stats.maxStage) META_DATA.stats.maxStage = clearedStage;
     checkAchievements();
     saveMeta();
+    try { writeSaveSlot('auto'); } catch (e) {}
     document.getElementById('stageClearSummary').innerHTML =
       `<b>STAGE ${clearedStage}/${MAX_STAGE}${isBossClear ? ' 보스전' : ''} 클리어!</b><br />` +
       `스테이지 처치: <b>${state.stageKills}마리</b> · 클리어 보너스: <b style="color:var(--gold);">+${earnedGold}G</b> · <b style="color:#f9a8d4;">+${earnedChuru}🐟 츄르${dailyBonusNote}</b>` +
@@ -8314,6 +8511,10 @@
 
   function updateGame(dt) {
     if (state.mode !== 'playing') return;
+    if (NET.active && NET.role === 'guest') {
+      updateCoopGuestTick(dt);
+      return;
+    }
     const st = computePlayerStats();
     const p = state.player;
 
@@ -8405,6 +8606,7 @@
       my /= l;
     }
 
+    if (state.p1Downed) { mx = 0; my = 0; }
     const nearObs = getObstaclesNear(p.x, p.y);
     const playerTerrainMult = applyTerrainAndCollisions(p, 15, nearObs, true);
     const speed = 175 * st.moveSpd * playerTerrainMult;
@@ -8765,6 +8967,12 @@
               state.superWaves.push({ x: p.x, y: p.y, radius: 20, maxRadius: 260, life: 0.5, maxLife: 0.5, color: '#fde047' });
               addFloatText(p.x, p.y - 30, '✨ 아홉 목숨 부활!!', '#fde047', 16);
               showToast(`✨ 부활 발동! 체력 100% 회복! (남은 부활: ${st.revive - p.revivesUsed}회)`);
+            } else if (NET.active && NET.role === 'host' && state.p2 && !state.p2.downed) {
+              p.hp = 1;
+              state.p1Downed = true;
+              state.p1ReviveProg = 0;
+              SFX.hurt();
+              showToast('😿 1P 기절! 2P 동료가 옆에서 3초간 구조하면 부활해요!');
             } else {
               p.hp = 0;
               state.mode = 'gameover';
@@ -8802,6 +9010,7 @@
     state.stageElapsedSec += dt;
     state.noHitTimer += dt;
     updateStageMission(dt);
+    if (NET.active && NET.role === 'host') updateCoopHostTick(dt, st);
     if (state.comboTimer > 0) {
       state.comboTimer -= dt;
       if (state.comboTimer <= 0) state.comboCount = 0;
@@ -8923,6 +9132,12 @@
               state.superWaves.push({ x: p.x, y: p.y, radius: 20, maxRadius: 260, life: 0.5, maxLife: 0.5, color: '#fde047' });
               addFloatText(p.x, p.y - 30, '✨ 아홉 목숨 부활!!', '#fde047', 16);
               showToast(`✨ 부활 발동! 체력 100% 회복! (남은 부활: ${st.revive - p.revivesUsed}회)`);
+            } else if (NET.active && NET.role === 'host' && state.p2 && !state.p2.downed) {
+              p.hp = 1;
+              state.p1Downed = true;
+              state.p1ReviveProg = 0;
+              SFX.hurt();
+              showToast('😿 1P 기절! 2P 동료가 옆에서 3초간 구조하면 부활해요!');
             } else {
               p.hp = 0;
               state.mode = 'gameover';
@@ -9342,6 +9557,10 @@
 
   function renderWorld() {
     ctx.imageSmoothingEnabled = false;
+    if (NET.active && NET.role === 'guest' && NET.lastSnap) {
+      renderCoopGuestWorld();
+      return;
+    }
     const p = state.player;
     const zoom = getMobileZoom();
     const effW = viewW / zoom;
@@ -9795,6 +10014,69 @@
     if (p.invuln > 0 && Math.floor(p.invuln * 20) % 2 === 0) ctx.globalAlpha = 0.45;
     ctx.drawImage(catSprite, -catSprite.width / 2, -catSprite.height / 2);
     ctx.restore();
+
+    // 1P Downed Rescue Ring & 2P Buddy Cat Render (Co-op Host Mode)
+    if (NET.active && NET.role === 'host') {
+      if (state.p1Downed) {
+        ctx.save();
+        ctx.strokeStyle = '#4ade80';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(px, py, 32, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, state.p1ReviveProg / 3));
+        ctx.stroke();
+        ctx.font = 'bold 12px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#fde047';
+        ctx.fillText(`😿 구조 대기 (${Math.ceil(3 - state.p1ReviveProg)}s)`, px, py - 34);
+        ctx.restore();
+      }
+      if (state.p2) {
+        const p2 = state.p2;
+        const p2x = Math.floor(p2.x - camX);
+        const p2y = Math.floor(p2.y - camY);
+        const p2Sp = p2.sprites ? (Math.floor(p2.animTime) % 2 === 0 ? p2.sprites.cat1 : p2.sprites.cat2) : SPRITES.cat1;
+        ctx.save();
+        ctx.fillStyle = 'rgba(0,0,0,0.42)';
+        ctx.beginPath();
+        ctx.ellipse(p2x, p2y + 18, 15, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.translate(p2x, p2y - (p2.moving ? Math.abs(Math.sin(p2.animTime * 2.4)) * 4 : 0));
+        if (p2.dashTimer > 0) ctx.rotate((0.26 - p2.dashTimer) * 28 * (p2.facing < 0 ? -1 : 1));
+        if (p2.facing < 0) ctx.scale(-1, 1);
+        if (p2.downed) ctx.globalAlpha = 0.45;
+        ctx.drawImage(p2Sp, -p2Sp.width / 2, -p2Sp.height / 2);
+        ctx.restore();
+        // 2P Name & HP bar
+        ctx.save();
+        ctx.font = 'bold 11px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#000';
+        ctx.fillText(`2P ${p2.name}`, p2x + 1, p2y - 28);
+        ctx.fillStyle = '#7dd3fc';
+        ctx.fillText(`2P ${p2.name}`, p2x, p2y - 29);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(p2x - 18, p2y - 24, 36, 4);
+        ctx.fillStyle = p2.downed ? '#94a3b8' : '#38bdf8';
+        ctx.fillRect(p2x - 17, p2y - 23, Math.max(0, 34 * (p2.hp / Math.max(1, p2.maxHp))), 2);
+        if (p2.downed) {
+          ctx.strokeStyle = '#4ade80';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(p2x, p2y, 32, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, (p2.reviveProg || 0) / 3));
+          ctx.stroke();
+          ctx.fillStyle = '#fde047';
+          ctx.fillText(`😿 2P 구조 (${Math.ceil(3 - (p2.reviveProg || 0))}s)`, p2x, p2y - 38);
+        }
+        ctx.restore();
+      }
+    }
+
+    if (NET.active && NET.role === 'host') {
+      if (NET.p1Emote.timer > 0) drawCoopEmoteBubble(px, py, NET.p1Emote.text, '#f59e0b');
+      if (state.p2 && NET.p2Emote.timer > 0) {
+        drawCoopEmoteBubble(Math.floor(state.p2.x - camX), Math.floor(state.p2.y - camY), NET.p2Emote.text, '#38bdf8');
+      }
+    }
 
     // Pixel-Art Comedy Speech Bubble above Cat's Head!
     if (!USER_PREFS.hideCatLines && state.mode === 'playing' && state.speech.timer > 0 && state.speech.text) {
@@ -10600,55 +10882,54 @@
 
   const TUTORIAL_PAGES = [
     {
-      title: '1/6 · 🐾 기본 조작 & 전투 규칙',
+      title: '1/6 · 🐾 기본 조작 · 구르기 · 피버타임',
       bullets: [
-        '<b>이동</b>: PC는 <b>WASD / 방향키</b>, 모바일은 <b>화면 터치 & 드래그</b>로 이동하며 공격은 가까운 적에게 <b>자동 발동</b>됩니다.',
-        '<b>일반 모드 (1~100스테이지)</b>: 스테이지당 3분 버티기! 10스테이지마다 보스전이 열립니다.',
-        '<b>무한 모드</b>: 끝없이 적이 몰려오며 일정 시간마다 <b>🏮 이동식 포장마차 상점</b>이 찾아옵니다.',
-        '<b>필드 아이템</b>: 🪙 골드 · 🍖 츄르(체력 회복) · 🧲 자석(맵 전체 경험치·골드·회복·자석 싹쓸이 흡수!)'
+        '<b>이동 & 구르기</b>: PC는 <b>WASD/방향키 + Space/Shift 구르기</b>, 모바일은 <b>화면 드래그 + 우하단 💨 구르기</b>(0.3초 무적 회피)를 활용하세요! 공격은 자동 발동됩니다.',
+        '<b>모드 3종</b>: <b>일반 모드(1~100스테이지)</b> · <b>무한 모드(포장마차)</b> · 매일 규칙이 바뀌는 <b>📅 오늘의 챌린지(+100🐟)</b>를 즐길 수 있어요.',
+        '<b>🔥 100콤보 피버타임</b>: 연속 처치 100·200·300콤보 도달 시 8초간 <b>공격·공속·이속·치명타·골드 폭주!</b>',
+        '<b>필드 아이템</b>: 🪙 골드 · 🍖 츄르(체력 회복) · 🧲 자석(맵 전체 경험치·골드·회복 싹쓸이!)'
       ]
     },
     {
-      title: '2/6 · 🎰 스킬 성장 · 갬블 · 초궁극 진화',
+      title: '2/6 · 🎰 스킬 성장 · 시너지 · 초궁극 진화',
       bullets: [
-        '<b>보유 한도</b>: 15종 고양이 스킬 중 최대 <b>8개</b> 보유, 최고 레벨은 <b>Lv.10</b>입니다. (스테이지당 새로고침 2회 / 습득 안 함 시 골드·회복·이속 택 1)',
-        '<b>레벨업 갬블</b>: 스킬 1개 선택 후 <b>안전 습득(+1Lv)</b> 또는 <b>🎰 갬블(슬롯·블랙잭·주사위 랜덤 → 승리 +3Lv / 패배 시 랜덤 스킬 -1Lv)</b>을 고를 수 있어요.',
-        '<b>궁극 & 초궁극</b>: Lv.10 도달 시 <b>★궁극 스킬</b>로 진화! 궁극 스킬 2개가 모이면 <b>⚡초궁극 스킬</b> 1개로 합성됩니다.',
-        '<b>Lv.100 충격의 뚱냥이</b>: 캐릭터 100레벨 달성 시 거대 뚱냥이로 진화하며 <b>데미지·체력·체력리젠이 모두 2배!</b>'
+        '<b>보유 한도</b>: 15종 스킬 중 최대 <b>8개</b> 보유, 최고 <b>Lv.10</b>! (스테이지당 새로고침 2회 / 대체 보상 택 1)',
+        '<b>레벨업 갬블</b>: 스킬 선택 후 <b>안전 습득(+1Lv)</b> 또는 <b>🎰 갬블(슬롯·블랙잭·주사위 → 승리 +3Lv / 패배 시 -1Lv)</b>에 도전할 수 있어요.',
+        '<b>궁극 & 초궁극</b>: Lv.10 도달 시 <b>★궁극 진화</b>, 궁극 2개가 모이면 <b>⚡초궁극 스킬</b>로 융합됩니다. (Lv.100 시 <b>충격의 뚱냥이</b> 2배 각성!)',
+        '<b>🔗 스킬 3종 세트 시너지</b>: 같은 태그 3개 보유 시 자동 발동! 🥊근접(공격+15%·재생+2/s) · 🎯투사체(공속+15%·치명+10%) · 🌀장판(체력+25%·방어+3) · ⚡특수(치명+15%·이속+12%)'
       ]
     },
     {
-      title: '3/6 · 🗺️ 10종 월드 & 5종 맵 장애물',
+      title: '3/6 · 🗺️ 10종 월드 · 보스 패턴 · 지형',
       bullets: [
-        '<b>10스테이지마다 월드 전환</b>: 숲 → 사막 → 북극 → 열대 → 화산 → 심해 → 묘지 → 사이버 → 마계 → 천국까지 배경·몬스터·8비트 BGM이 모두 바뀝니다.',
-        '<b>🧱 박스 · 바위</b>: 통과할 수 없는 이동 불가 장애물 (엄폐·유인용)',
-        '<b>💧 물웅덩이 / 🟤 진흙</b>: 물웅덩이는 밟으면 <b>초당 도트 데미지</b>, 진흙은 <b>이속 저하</b>!',
-        '<b>🟡 모래</b>: 밟으면 뚱냥이 <b>이동 속도 상승!</b> 카이팅에 적극 활용해 보세요.'
+        '<b>10스테이지마다 월드 전환</b>: 숲 → 사막 → 북극 → 열대 → 화산 → 심해 → 묘지 → 사이버 → 마계 → 천국까지 날씨 이펙트·몬스터·8비트 BGM이 바뀝니다.',
+        '<b>👑 보스 3종 패턴 예고</b>: 10스테이지마다 등장하는 보스는 <b>붉은 위험 예고</b> 후 8방향 탄막·나선 탄막·광폭 돌진을 펼치니 💨 구르기로 피하세요!',
+        '<b>💧 물웅덩이 / 🟤 진흙 / 🟡 모래</b>: 물웅덩이는 도트 피해, 진흙은 이속 저하, <b>모래는 이속 상승!</b>'
       ]
     },
     {
-      title: '4/6 · 🎁 특별 이벤트 & 우측 상단 미니맵',
+      title: '4/6 · 🎟️ 복권상점 · 돌발 이벤트 · 미니 미션',
       bullets: [
-        '<b>⚠️ 거대 레어 몬스터</b>: 처치 시 <b>🎁 스킬꾸러미</b>를 드랍하며, 미니게임 없이 스킬 <b>2개</b>를 즉시 골라 습득합니다.',
-        '<b>💎 뚱냥 보물상자</b>: 스테이지 중 랜덤 출현! 모은 골드로 스킬 1개를 바로 구매할 수 있어요.',
-        '<b>🚨 슈퍼 페이즈</b>: 스테이지 후반 어마무시한 몬스터 대군이 돌진하니 대비하세요!',
-        '<b>🗺️ 우측 상단 미니맵</b>: 스킬꾸러미(초록) · 보물상자(하늘) · 포장마차(빨강) 위치를 실시간으로 안내합니다.'
+        '<b>🎟️ 뚱냥 복권상점</b>: 스테이지 중 출현! 100G~3,000G 복권을 직접 긁어 3개 문양이 일치하면(10%) <b>10배 당첨!</b>',
+        '<b>🐀 황금 쥐 & ⛩️ 욕망의 제단</b>: 도망치는 황금 쥐를 잡으면 대량 골드+15🐟, 욕망의 제단에선 체력 30%를 바쳐 랜덤 스킬 <b>+2 Lv!</b>',
+        '<b>🎁 레어 파괴쥐 & 💎 보물상자</b>: 레어쥐는 스킬 2개 꾸러미를 드랍하고, 보물상자는 골드로 스킬을 바로 구매할 수 있어요.',
+        '<b>🎯 미니 미션 & 방향 화살표</b>: 스테이지마다 주어지는 보너스 미션을 깨고, 화면 가장자리 화살표로 이벤트 위치를 바로 찾아가세요!'
       ]
     },
     {
-      title: '5/6 · 🏪 상점 · 갬블 코너 · 100칸 인벤토리',
+      title: '5/6 · 🏪 상점 · 🔨 15강 대장간 · ⚗️ 합성소',
       bullets: [
-        '<b>일반 진열대 (일반~레어)</b>: 스테이지마다 랜덤 갱신되며 <b>🔒 자물쇠로 1개</b>를 다음 스테이지까지 고정할 수 있습니다.',
-        '<b>장착 / 보관 선택</b>: 구매 시 <b>⚔️ 장착(최대 6칸)</b> 또는 <b>📦 보관(100칸 인벤토리)</b>을 자유롭게 선택하세요.',
-        '<b>🎲 갬블 코너 (150G)</b>: <b>유니크(10%)</b> 장비를 얻을 수 있는 유일한 경로! 옵션에 <b>방어력·체력·부활</b>도 등장합니다.'
+        '<b>일반 진열대 & 🎲 갬블(150G)</b>: 🔒 자물쇠로 1개 고정 가능! 갬블 코너는 <b>유니크(10%)</b> 장비의 유일한 획득처예요.',
+        '<b>🔨 뚱냥이 대장간 (+15강)</b>: 실패해도 파괴 없이 강화! <b>초궁극 +15강 → 👑 초뚱냥궁극 초월 진화!</b>',
+        '<b>⚗️ 합성소 & 인벤 정리</b>: 같은 등급 3개 합성(유니크×3 → 👑 초궁극 100%!), <b>🔃 등급순 정렬·🧹 일괄판매</b>로 가방을 편하게 정리하세요.'
       ]
     },
     {
-      title: '6/6 · ⚗️ 합성소 · 🔨 15강 대장간 · 💾 5슬롯 세이브',
+      title: '6/6 · 🐱 5종 고양이 · 🏠 아지트 · 💾 자동저장',
       bullets: [
-        '<b>⚗️ 아이템 합성소</b>: 같은 등급 3개 합성 (일반→매직 40% · 매직→레어 15% · 레어→유니크 5% · <b>유니크 3개 → 👑 초궁극 뚱냥템 100%!</b>)',
-        '<b>🔨 뚱냥이 대장간</b>: 골드로 최대 <b>+15강</b>까지 기본 옵션 강화! (+6강까지 100% 성공, 실패 시 파괴 없이 비용만 증가 · <b>초궁극 +15강 → 👑 초뚱냥궁극 초월 진화!</b>)',
-        '<b>💾 5슬롯 세이브</b>: 스테이지 완료 화면이나 상단 상점 바에서 저장하고 타이틀 <b>📂 이어하기</b>로 언제든 이어서 플레이하세요!'
+        '<b>🐱 고양이 5종 & 🏠 뚱냥 아지트</b>: 클리어·게임오버·업적으로 모은 <b>🐟 츄르 포인트</b>로 새 고양이 해금 및 영구 능력치를 강화하세요.',
+        '<b>🔄 자동 저장 & 🔐 코드 백업</b>: 스테이지 클리어마다 자동 저장되며, <b>이어하기</b> 창에서 <code>FATCAT1:...</code> 코드로 PC↔모바일 데이터 이동이 가능해요.',
+        '<b>📸 택배 송장 저장 & 📲 앱 설치</b>: 클리어·게임오버 시 전적 운송장 이미지를 저장하고, 모바일에서 홈 화면 앱으로 설치해 즐길 수 있어요!'
       ]
     }
   ];
@@ -11252,7 +11533,7 @@
       <div>🐾 이속: <span>${Math.round(st.moveSpd * 100)}%</span></div>
       <div>🪙 골드배율: <span>${Math.round(st.goldMult * 100)}%</span></div>
       <div class="pause-stats-full">
-        🔗 시너지: <span>${syns.length ? syns.map(x => `${x.icon}${x.name}`).join(', ') : '없음 (같은 태그 3개 보유 시 발동)'}</span>
+        🔗 시너지: <span>${syns.length ? syns.map(x => `${x.icon}${x.name}(${x.desc})`).join(' / ') : '없음 (🥊근접:공+15%·재생+2 / 🎯투사체:공속+15%·치명+10% / 🌀장판:체력+25%·방어+3 / ⚡특수:치명+15%·이속+12%)'}</span>
         ${state.dailyRule ? `<br />📅 챌린지: <span>${state.dailyRule.name} (${state.dailyRule.desc})</span>` : ''}
       </div>
     `;
@@ -12236,6 +12517,613 @@
     lastTime = performance.now();
     rafId = requestAnimationFrame(loop);
   };
+
+  /* =========================================================
+   * 12. 2-PLAYER ONLINE CO-OP ENGINE (LAZY PEERJS WEBRTC P2P)
+   *     Single-player runs 100% independently when NET.active === false!
+   * ========================================================= */
+  const NET = {
+    active: false,
+    role: null, // 'host' | 'guest'
+    peer: null,
+    conn: null,
+    roomCode: '',
+    peerName: '친구냥',
+    peerCatId: 'cheese',
+    p2Input: { mx: 0, my: 0, dashReq: false },
+    snapTimer: 0,
+    inSendTimer: 0,
+    guestDashReq: false,
+    lastSnap: null,
+    peerLoaded: false,
+    p1Emote: { text: '', timer: 0 },
+    p2Emote: { text: '', timer: 0 }
+  };
+
+  function syncCoopEmoteVisibility() {
+    const wrap = document.getElementById('coopEmoteWrap');
+    if (!wrap) return;
+    if (NET.active && state.mode === 'playing') {
+      wrap.classList.add('visible');
+    } else {
+      wrap.classList.remove('visible');
+      const m = document.getElementById('coopEmoteMenu');
+      if (m) m.classList.remove('open');
+    }
+  }
+
+  function sendCoopEmote(text) {
+    if (!NET.active) return;
+    SFX.init(true);
+    SFX.slotLock();
+    const m = document.getElementById('coopEmoteMenu');
+    if (m) m.classList.remove('open');
+    if (NET.role === 'host') {
+      NET.p1Emote = { text, timer: 3.5 };
+    } else {
+      NET.p2Emote = { text, timer: 3.5 };
+    }
+    try {
+      if (NET.conn && NET.conn.open) NET.conn.send({ t: 'emote', text });
+    } catch (e) {}
+  }
+
+  function drawCoopEmoteBubble(x, y, text, borderCol = '#f59e0b') {
+    if (!text) return;
+    ctx.save();
+    ctx.font = '900 12px "Malgun Gothic", monospace';
+    const tw = ctx.measureText(text).width;
+    const bw = Math.ceil(tw) + 18;
+    const bh = 24;
+    const bx = Math.floor(x - bw / 2);
+    const by = Math.floor(y - 60);
+    ctx.fillStyle = '#231207';
+    ctx.fillRect(bx - 2, by - 2, bw + 4, bh + 4);
+    ctx.fillStyle = '#fff8e7';
+    ctx.fillRect(bx, by, bw, bh);
+    ctx.strokeStyle = borderCol;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(bx, by, bw, bh);
+    ctx.fillStyle = '#2b170a';
+    ctx.textAlign = 'center';
+    ctx.fillText(text, x, by + 16);
+    ctx.restore();
+  }
+
+  function ensurePeerJsLoaded() {
+    if (typeof window.Peer !== 'undefined') return Promise.resolve();
+    const urls = [
+      'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js',
+      'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'
+    ];
+    return new Promise((resolve, reject) => {
+      let idx = 0;
+      const tryLoad = () => {
+        if (idx >= urls.length) { reject(new Error('PeerJS CDN load failed')); return; }
+        const s = document.createElement('script');
+        s.src = urls[idx++];
+        s.async = true;
+        s.onload = () => { NET.peerLoaded = true; resolve(); };
+        s.onerror = () => tryLoad();
+        document.head.appendChild(s);
+      };
+      tryLoad();
+    });
+  }
+
+  function makeCatSpritesForId(catId) {
+    const def = CAT_CHARACTERS.find(c => c.id === catId) || CAT_CHARACTERS[0];
+    return {
+      cat1: createSpriteCanvas(CAT_MAT_1, def.pal, 3),
+      cat2: createSpriteCanvas(CAT_MAT_2, def.pal, 3)
+    };
+  }
+
+  function closeCoopConnection(silent = false) {
+    try { if (NET.conn) NET.conn.close(); } catch (e) {}
+    try { if (NET.peer) NET.peer.destroy(); } catch (e) {}
+    NET.active = false;
+    NET.role = null;
+    NET.peer = null;
+    NET.conn = null;
+    NET.lastSnap = null;
+    state.p2 = null;
+    state.p1Downed = false;
+    NET.p1Emote = { text: '', timer: 0 };
+    NET.p2Emote = { text: '', timer: 0 };
+    syncCoopEmoteVisibility();
+    if (!silent) showToast('📡 2인 협동 연결을 종료했어요.');
+  }
+
+  function setCoopStatus(msg, isReady = false) {
+    const el = document.getElementById('coopStatusPill');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = isReady ? 'coop-status-pill ready' : 'coop-status-pill';
+  }
+
+  function setupHostCoopStart() {
+    const st = computePlayerStats();
+    state.p1Downed = false;
+    state.p1ReviveProg = 0;
+    state.p2 = {
+      x: 56, y: 0,
+      hp: Math.round(st.maxHp),
+      maxHp: Math.round(st.maxHp),
+      facing: 1, moving: false, animTime: 0,
+      name: NET.peerName || '2P 뚱냥',
+      catId: NET.peerCatId || 'tuxedo',
+      sprites: makeCatSpritesForId(NET.peerCatId || 'tuxedo'),
+      downed: false, reviveProg: 0,
+      dashTimer: 0, dashCooldown: 0, dashDirX: 1, dashDirY: 0,
+      invuln: 1.0,
+      cdPunch: 0.4, cdLaser: 0.9
+    };
+  }
+
+  function updateCoopHostTick(dt, st) {
+    if (!state.p2) setupHostCoopStart();
+    syncCoopEmoteVisibility();
+    if (NET.p1Emote.timer > 0) NET.p1Emote.timer = Math.max(0, NET.p1Emote.timer - dt);
+    if (NET.p2Emote.timer > 0) NET.p2Emote.timer = Math.max(0, NET.p2Emote.timer - dt);
+    const p1 = state.player;
+    const p2 = state.p2;
+    const inp = NET.p2Input;
+
+    if (p2.invuln > 0) p2.invuln = Math.max(0, p2.invuln - dt);
+    if (p2.dashCooldown > 0) p2.dashCooldown = Math.max(0, p2.dashCooldown - dt);
+    if (inp.dashReq && !p2.downed && p2.dashCooldown <= 0) {
+      inp.dashReq = false;
+      p2.dashTimer = 0.26;
+      p2.dashCooldown = 4.0;
+      p2.invuln = Math.max(p2.invuln, 0.30);
+    } else {
+      inp.dashReq = false;
+    }
+
+    // 2P Movement & Terrain
+    if (!p2.downed) {
+      const spd2 = 175 * st.moveSpd;
+      if (p2.dashTimer > 0) {
+        p2.dashTimer = Math.max(0, p2.dashTimer - dt);
+        p2.x += p2.dashDirX * spd2 * 3.0 * dt;
+        p2.y += p2.dashDirY * spd2 * 3.0 * dt;
+        p2.moving = true;
+      } else {
+        const mx = Math.max(-1, Math.min(1, Number(inp.mx) || 0));
+        const my = Math.max(-1, Math.min(1, Number(inp.my) || 0));
+        p2.moving = (Math.abs(mx) > 0.05 || Math.abs(my) > 0.05);
+        if (p2.moving) {
+          const l = Math.hypot(mx, my) || 1;
+          p2.dashDirX = mx / l;
+          p2.dashDirY = my / l;
+          p2.x += (mx / l) * spd2 * dt;
+          p2.y += (my / l) * spd2 * dt;
+          if (Math.abs(mx) > 0.1) p2.facing = mx > 0 ? 1 : -1;
+          p2.animTime += dt * 8;
+        }
+      }
+      if (p2.hp < p2.maxHp) p2.hp = Math.min(p2.maxHp, p2.hp + st.hpRegen * dt);
+
+      // 2P Auto-Attack (Punch + Laser scaling with team level!)
+      p2.cdPunch -= dt * st.atkSpd;
+      if (p2.cdPunch <= 0 && state.enemies.length > 0) {
+        let best = null, bestD = 260;
+        for (const e of state.enemies) {
+          const d = Math.hypot(e.x - p2.x, e.y - p2.y);
+          if (d < bestD) { bestD = d; best = e; }
+        }
+        if (best) {
+          p2.cdPunch = 0.62;
+          const a = Math.atan2(best.y - p2.y, best.x - p2.x);
+          const d2 = Math.round((12 + p1.level * 2.5) * st.dmgMult);
+          state.projectiles.push({
+            kind: 'laser', x: p2.x, y: p2.y,
+            vx: Math.cos(a) * 420, vy: Math.sin(a) * 420,
+            radius: 7, dmg: d2, pierce: 2, life: 0.75, color: '#38bdf8', hitSet: new Set()
+          });
+        }
+      }
+
+      // 2P Enemy Contact Damage
+      if (p2.invuln <= 0) {
+        for (const e of state.enemies) {
+          if (Math.hypot(e.x - p2.x, e.y - p2.y) < e.radius + 14) {
+            const taken = Math.max(1, Math.round(e.dmg - st.defense));
+            p2.hp -= taken;
+            p2.invuln = 0.55;
+            if (p2.hp <= 0) {
+              if (!state.p1Downed) {
+                p2.hp = 1;
+                p2.downed = true;
+                p2.reviveProg = 0;
+                showToast(`😿 2P ${p2.name} 기절! 옆에서 3초간 서 있으면 구조할 수 있어요!`);
+              } else {
+                // Both downed -> Game Over!
+                p1.hp = 0;
+                state.mode = 'gameover';
+                document.getElementById('hud').classList.remove('active');
+                openCutscene('gameover', true);
+                return;
+              }
+            }
+            break;
+          }
+        }
+      }
+
+      // 2P Pickups (XP & Gold shared!)
+      const pickR = 72 * st.pickupRange;
+      for (const gem of state.xpGems) {
+        if (Math.hypot(gem.x - p2.x, gem.y - p2.y) < pickR) gem.magnetized = true;
+      }
+    }
+
+    // 3-Second Buddy Rescue Logic!
+    const dist12 = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+    if (state.p1Downed && !p2.downed) {
+      if (dist12 < 68) {
+        state.p1ReviveProg += dt;
+        if (state.p1ReviveProg >= 3.0) {
+          state.p1Downed = false;
+          p1.hp = Math.round(p1.maxHp * 0.5);
+          p1.invuln = 1.5;
+          SFX.uniqueFanfare();
+          showToast('💚 2P 동료의 구조로 1P 부활!!');
+        }
+      } else {
+        state.p1ReviveProg = Math.max(0, state.p1ReviveProg - dt * 0.5);
+      }
+    }
+    if (p2.downed && !state.p1Downed) {
+      if (dist12 < 68) {
+        p2.reviveProg += dt;
+        if (p2.reviveProg >= 3.0) {
+          p2.downed = false;
+          p2.hp = Math.round(p2.maxHp * 0.5);
+          p2.invuln = 1.5;
+          SFX.uniqueFanfare();
+          showToast(`💚 1P의 구조로 2P ${p2.name} 부활!!`);
+        }
+      } else {
+        p2.reviveProg = Math.max(0, p2.reviveProg - dt * 0.5);
+      }
+    }
+
+    // Send World Snapshot to Guest (~20Hz)
+    NET.snapTimer -= dt;
+    if (NET.snapTimer <= 0 && NET.conn && NET.conn.open) {
+      NET.snapTimer = 0.05;
+      try {
+        NET.conn.send({
+          t: 'snap',
+          stg: state.stage,
+          tm: Math.ceil(state.stageTimer),
+          bm: getCurrentBiome().id,
+          g: Math.floor(state.gold),
+          k: state.totalKills,
+          lv: p1.level,
+          xp: p1.xp,
+          xpn: p1.xpNeed,
+          cb: state.comboCount,
+          fv: state.feverTimer > 0 ? 1 : 0,
+          p1: [Math.round(p1.x), Math.round(p1.y), Math.round(p1.hp), Math.round(p1.maxHp), p1.facing, p1.moving ? 1 : 0, state.p1Downed ? 1 : 0, Number((state.p1ReviveProg || 0).toFixed(1)), META_DATA.selectedCat],
+          p2: [Math.round(p2.x), Math.round(p2.y), Math.round(p2.hp), Math.round(p2.maxHp), p2.facing, p2.moving ? 1 : 0, p2.downed ? 1 : 0, Number((p2.reviveProg || 0).toFixed(1)), p2.catId, Number((p2.dashCooldown || 0).toFixed(1))],
+          en: state.enemies.slice(0, 75).map(e => [e.type, Math.round(e.x), Math.round(e.y), Math.round(e.hp), Math.round(e.maxHp), e.radius, e.isBoss ? 1 : 0, e.isRare ? 1 : 0, e.isGoldenRat ? 1 : 0]),
+          pr: state.projectiles.slice(0, 45).map(pr => [Math.round(pr.x), Math.round(pr.y), pr.radius || 6, pr.color || '#fde047']),
+          bo: state.bossOrbs.slice(0, 35).map(ob => [Math.round(ob.x), Math.round(ob.y), ob.radius || 7, ob.color || '#e879f9']),
+          xpG: state.xpGems.slice(0, 40).map(g => [Math.round(g.x), Math.round(g.y)]),
+          e1: NET.p1Emote.timer > 0 ? NET.p1Emote.text : '',
+          e2: NET.p2Emote.timer > 0 ? NET.p2Emote.text : ''
+        });
+      } catch (e) {}
+    }
+  }
+
+  function updateCoopGuestTick(dt) {
+    syncCoopEmoteVisibility();
+    if (NET.p1Emote.timer > 0) NET.p1Emote.timer = Math.max(0, NET.p1Emote.timer - dt);
+    if (NET.p2Emote.timer > 0) NET.p2Emote.timer = Math.max(0, NET.p2Emote.timer - dt);
+    let mx = 0, my = 0;
+    if (state.keys['KeyW'] || state.keys['ArrowUp']) my -= 1;
+    if (state.keys['KeyS'] || state.keys['ArrowDown']) my += 1;
+    if (state.keys['KeyA'] || state.keys['ArrowLeft']) mx -= 1;
+    if (state.keys['KeyD'] || state.keys['ArrowRight']) mx += 1;
+    if (mx === 0 && my === 0 && state.pointer.active) {
+      const dx = state.pointer.curX - state.pointer.startX;
+      const dy = state.pointer.curY - state.pointer.startY;
+      const d = Math.hypot(dx, dy);
+      if (d > 8) { mx = dx / d; my = dy / d; }
+    }
+    NET.inSendTimer -= dt;
+    if ((NET.inSendTimer <= 0 || NET.guestDashReq) && NET.conn && NET.conn.open) {
+      NET.inSendTimer = 0.033;
+      try {
+        NET.conn.send({ t: 'in', mx: Number(mx.toFixed(2)), my: Number(my.toFixed(2)), dash: !!NET.guestDashReq });
+      } catch (e) {}
+      NET.guestDashReq = false;
+    }
+    if (NET.lastSnap) {
+      const s = NET.lastSnap;
+      document.getElementById('hudGold').textContent = s.g;
+      document.getElementById('hudKills').textContent = s.k;
+      const mm = String(Math.floor(s.tm / 60)).padStart(2, '0');
+      const ss = String(s.tm % 60).padStart(2, '0');
+      document.getElementById('hudTimer').textContent = `👥 ${mm}:${ss}`;
+      document.getElementById('hpText').textContent = `${s.p2[2]}/${s.p2[3]}`;
+      document.getElementById('hpBarFill').style.width = `${Math.max(0, Math.min(100, (s.p2[2] / Math.max(1, s.p2[3])) * 100))}%`;
+      document.getElementById('xpBarFill').style.width = `${Math.min(100, (s.xp / Math.max(1, s.xpn)) * 100)}%`;
+      document.getElementById('xpBarLabel').textContent = `👥 팀 LV ${s.lv} · STAGE ${s.stg}`;
+      const dashBtn = document.getElementById('btnDash');
+      const dashLbl = document.getElementById('dashLabel');
+      if (dashBtn && dashLbl) {
+        const cd = s.p2[9] || 0;
+        dashBtn.classList.toggle('cooling', cd > 0);
+        dashLbl.textContent = cd > 0 ? `${cd.toFixed(1)}s` : '구르기';
+      }
+    }
+  }
+
+  function renderCoopGuestWorld() {
+    const s = NET.lastSnap;
+    const zoom = getMobileZoom();
+    const effW = viewW / zoom;
+    const effH = viewH / zoom;
+    const camX = s.p2[0] - effW / 2;
+    const camY = s.p2[1] - effH / 2;
+
+    ctx.save();
+    ctx.scale(zoom, zoom);
+    const biome = BIOMES.find(b => b.id === s.bm) || BIOMES[0];
+    ctx.fillStyle = biome.bg || '#1e2b1d';
+    ctx.fillRect(0, 0, effW, effH);
+    // Subtle pixel tile grid
+    ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+    ctx.lineWidth = 1;
+    const offX = -(camX % 64), offY = -(camY % 64);
+    for (let x = offX; x < effW; x += 64) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, effH); ctx.stroke(); }
+    for (let y = offY; y < effH; y += 64) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(effW, y); ctx.stroke(); }
+
+    // XP Gems
+    ctx.fillStyle = '#38bdf8';
+    (s.xpG || []).forEach(([gx, gy]) => {
+      ctx.fillRect(Math.floor(gx - camX) - 3, Math.floor(gy - camY) - 3, 6, 6);
+    });
+    // Enemies
+    (s.en || []).forEach(([tp, ex, ey, hp, mhp, r, isB, isR, isG]) => {
+      const sx = Math.floor(ex - camX), sy = Math.floor(ey - camY);
+      const sp = SPRITES[tp] || SPRITES.mouse;
+      ctx.fillStyle = 'rgba(0,0,0,0.38)';
+      ctx.beginPath(); ctx.ellipse(sx, sy + r * 0.78, Math.max(6, r * 0.75), Math.max(3, r * 0.3), 0, 0, Math.PI * 2); ctx.fill();
+      const sc = isB ? 1.45 : 1;
+      ctx.drawImage(sp, sx - (sp.width * sc) / 2, sy - (sp.height * sc) / 2, sp.width * sc, sp.height * sc);
+      if (isB || hp < mhp) {
+        const bw = isB ? 52 : 24;
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(sx - bw / 2, sy - r - 10, bw, 4);
+        ctx.fillStyle = isB ? '#e879f9' : '#ef4444'; ctx.fillRect(sx - bw / 2 + 1, sy - r - 9, Math.max(0, (bw - 2) * (hp / Math.max(1, mhp))), 2);
+      }
+    });
+    // Projectiles & Boss Orbs
+    (s.pr || []).forEach(([x, y, r, col]) => {
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x - camX, y - camY, r, 0, Math.PI * 2); ctx.fill();
+    });
+    (s.bo || []).forEach(([x, y, r, col]) => {
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x - camX, y - camY, r, 0, Math.PI * 2); ctx.fill();
+    });
+    // Draw 1P & 2P Cats
+    const drawNetCat = (arr, label, tagCol) => {
+      const cx = Math.floor(arr[0] - camX), cy = Math.floor(arr[1] - camY);
+      const spSet = makeCatSpritesForId(arr[8]);
+      const sp = (Math.floor(performance.now() * 0.008) % 2 === 0 || !arr[5]) ? spSet.cat1 : spSet.cat2;
+      ctx.save();
+      ctx.fillStyle = 'rgba(0,0,0,0.44)';
+      ctx.beginPath(); ctx.ellipse(cx, cy + 18, 15, 5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.translate(cx, cy);
+      if (arr[4] < 0) ctx.scale(-1, 1);
+      if (arr[6]) ctx.globalAlpha = 0.45;
+      ctx.drawImage(sp, -sp.width / 2, -sp.height / 2);
+      ctx.restore();
+      ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#000'; ctx.fillText(label, cx + 1, cy - 28);
+      ctx.fillStyle = tagCol; ctx.fillText(label, cx, cy - 29);
+      if (arr[6]) {
+        ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(cx, cy, 32, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, arr[7] / 3)); ctx.stroke();
+        ctx.fillStyle = '#fde047'; ctx.fillText('😿 구조 필요!', cx, cy - 40);
+      }
+    };
+    drawNetCat(s.p1, `1P ${NET.peerName || '방장'}`, '#fde047');
+    drawNetCat(s.p2, '2P 나 (YOU)', '#7dd3fc');
+    const em1 = s.e1 || (NET.p1Emote.timer > 0 ? NET.p1Emote.text : '');
+    const em2 = s.e2 || (NET.p2Emote.timer > 0 ? NET.p2Emote.text : '');
+    if (em1) drawCoopEmoteBubble(Math.floor(s.p1[0] - camX), Math.floor(s.p1[1] - camY), em1, '#f59e0b');
+    if (em2) drawCoopEmoteBubble(Math.floor(s.p2[0] - camX), Math.floor(s.p2[1] - camY), em2, '#38bdf8');
+    ctx.restore();
+  }
+
+  // Hook Guest Dash into triggerCatDash & #btnDash
+  const _origTriggerDash = triggerCatDash;
+  triggerCatDash = function() {
+    if (NET.active && NET.role === 'guest') {
+      NET.guestDashReq = true;
+      SFX.skYarn();
+      haptic(18);
+      return;
+    }
+    _origTriggerDash();
+  };
+
+  // Co-op Lobby UI Event Handlers
+  document.getElementById('btnOpenCoop').addEventListener('click', () => {
+    SFX.init(true);
+    SFX.slotLock();
+    document.getElementById('coopHostCodeBox').style.display = 'none';
+    document.getElementById('btnLaunchCoop').style.display = 'none';
+    document.getElementById('btnLaunchCoop').disabled = true;
+    setCoopStatus('방 만들기 또는 친구 방 코드 입력으로 접속하세요.');
+    document.getElementById('coopOverlay').classList.add('active');
+  });
+
+  document.getElementById('btnCloseCoop').addEventListener('click', () => {
+    closeCoopConnection(true);
+    closeOverlayAnimated(document.getElementById('coopOverlay'));
+  });
+
+  document.getElementById('btnCreateCoopRoom').addEventListener('click', async () => {
+    SFX.init(true);
+    closeCoopConnection(true);
+    setCoopStatus('📡 PeerJS 연결 모듈 불러오는 중...');
+    try {
+      await ensurePeerJsLoaded();
+      const digits = String(randInt(1000, 9999));
+      NET.roomCode = `CAT-${digits}`;
+      const peerId = `fatcat-coop-${digits}`;
+      NET.role = 'host';
+      NET.peer = new window.Peer(peerId);
+      NET.peer.on('open', () => {
+        document.getElementById('coopRoomCodeText').textContent = NET.roomCode;
+        document.getElementById('coopHostCodeBox').style.display = 'flex';
+        document.getElementById('btnLaunchCoop').style.display = 'inline-flex';
+        document.getElementById('btnLaunchCoop').disabled = true;
+        setCoopStatus(`🏠 방 생성 완료! 친구에게 [${NET.roomCode}] 코드를 알려주세요!`);
+        SFX.slotWin();
+      });
+      NET.peer.on('connection', conn => {
+        NET.conn = conn;
+        conn.on('open', () => {
+          NET.active = true;
+          const myName = (document.getElementById('ownerNameInput')?.value || '').trim() || '1P 방장';
+          conn.send({ t: 'hello', name: myName, catId: META_DATA.selectedCat });
+        });
+        conn.on('data', msg => {
+          if (!msg || typeof msg !== 'object') return;
+          if (msg.t === 'hello') {
+            NET.peerName = msg.name || '2P 친구';
+            NET.peerCatId = msg.catId || 'tuxedo';
+            document.getElementById('btnLaunchCoop').disabled = false;
+            setCoopStatus(`✅ [${NET.peerName}] 입장 완료! 출격 버튼을 눌러 시작하세요!`, true);
+            SFX.uniqueFanfare();
+          } else if (msg.t === 'in') {
+            NET.p2Input.mx = msg.mx || 0;
+            NET.p2Input.my = msg.my || 0;
+            if (msg.dash) NET.p2Input.dashReq = true;
+          } else if (msg.t === 'emote' && typeof msg.text === 'string') {
+            NET.p2Emote = { text: msg.text.slice(0, 24), timer: 3.5 };
+            SFX.slotLock();
+            showToast(`💬 [2P ${NET.peerName}]: ${NET.p2Emote.text}`);
+          }
+        });
+        conn.on('close', () => {
+          closeCoopConnection(true);
+          showToast('📡 2P 동료와의 연결이 끊겼습니다. 싱글로 계속하거나 타이틀로 이동할 수 있어요.');
+        });
+      });
+      NET.peer.on('error', () => {
+        setCoopStatus('❌ 방 생성에 실패했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.');
+      });
+    } catch (e) {
+      setCoopStatus('❌ 오프라인 환경이거나 네트워크가 차단되어 온라인 협동을 열 수 없어요.');
+    }
+  });
+
+  document.getElementById('btnCopyCoopCode').addEventListener('click', () => {
+    SFX.init(true);
+    if (!NET.roomCode) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(NET.roomCode).then(() => showToast(`📋 방 코드 [${NET.roomCode}] 복사 완료!`)).catch(() => {});
+    } else {
+      showToast(`방 코드: ${NET.roomCode}`);
+    }
+  });
+
+  document.getElementById('btnLaunchCoop').addEventListener('click', () => {
+    SFX.init(true);
+    if (!NET.conn || !NET.conn.open) return;
+    closeOverlayAnimated(document.getElementById('coopOverlay'));
+    NET.conn.send({ t: 'start' });
+    state.dailyRule = null;
+    state.maxCombo = 0;
+    resetFullRun('normal');
+    setupHostCoopStart();
+    startStage();
+    showToast(`👥 2인 온라인 협동 출격!! (1P + 2P ${NET.peerName})`);
+  });
+
+  document.getElementById('btnJoinCoopRoom').addEventListener('click', async () => {
+    SFX.init(true);
+    const raw = (document.getElementById('coopJoinInput').value || '').trim().toUpperCase().replace(/[^0-9]/g, '');
+    if (raw.length !== 4) {
+      showToast('4자리 방 번호(예: 4821)를 입력해 주세요!');
+      return;
+    }
+    closeCoopConnection(true);
+    setCoopStatus(`📡 방 [CAT-${raw}]에 접속 중...`);
+    try {
+      await ensurePeerJsLoaded();
+      NET.role = 'guest';
+      NET.peer = new window.Peer();
+      NET.peer.on('open', () => {
+        const conn = NET.peer.connect(`fatcat-coop-${raw}`, { reliable: false });
+        NET.conn = conn;
+        conn.on('open', () => {
+          NET.active = true;
+          const myName = (document.getElementById('ownerNameInput')?.value || '').trim() || '2P 뚱냥';
+          conn.send({ t: 'hello', name: myName, catId: META_DATA.selectedCat });
+          setCoopStatus(`✅ 방 [CAT-${raw}] 입장 성공! 방장의 출격을 기다리는 중...`, true);
+          SFX.uniqueFanfare();
+        });
+        conn.on('data', msg => {
+          if (!msg || typeof msg !== 'object') return;
+          if (msg.t === 'hello') {
+            NET.peerName = msg.name || '1P 방장';
+          } else if (msg.t === 'start') {
+            closeOverlayAnimated(document.getElementById('coopOverlay'));
+            state.mode = 'playing';
+            setActiveOverlay(null);
+            document.getElementById('hud').classList.add('active');
+            BGM.syncForCurrentScreen();
+            showToast(`👥 2인 온라인 협동 시작! 방장 [${NET.peerName}]과 함께 싸우세요!`);
+          } else if (msg.t === 'snap') {
+            NET.lastSnap = msg;
+          } else if (msg.t === 'emote' && typeof msg.text === 'string') {
+            NET.p1Emote = { text: msg.text.slice(0, 24), timer: 3.5 };
+            SFX.slotLock();
+            showToast(`💬 [1P ${NET.peerName}]: ${NET.p1Emote.text}`);
+          }
+        });
+        conn.on('close', () => {
+          closeCoopConnection(true);
+          state.mode = 'title';
+          document.getElementById('hud').classList.remove('active');
+          setActiveOverlay('titleScreen');
+          showToast('📡 방장과의 연결이 종료되어 타이틀로 돌아왔어요.');
+        });
+      });
+      NET.peer.on('error', () => {
+        setCoopStatus('❌ 해당 방 코드를 찾을 수 없어요. 방장이 방을 열었는지 확인해 주세요!');
+      });
+    } catch (e) {
+      setCoopStatus('❌ 오프라인 환경이거나 네트워크가 차단되어 접속할 수 없어요.');
+    }
+  });
+
+
+  // Co-op Quick Emote UI Handlers (pointerdown + stopPropagation so joystick never breaks!)
+  document.getElementById('btnCoopEmoteToggle').addEventListener('pointerdown', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    SFX.init(true);
+    SFX.slotTick();
+    document.getElementById('coopEmoteMenu').classList.toggle('open');
+  });
+  document.querySelectorAll('.coop-emote-btn').forEach(btn => {
+    btn.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      sendCoopEmote(btn.getAttribute('data-emote') || '💬 냐옹!');
+    });
+  });
+
 })();
 </script>
 </body>
