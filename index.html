@@ -11,7 +11,7 @@
   <meta name="description" content="택배박스 밖 몬스터 군단을 쓸어버리는 100스테이지 도트 고양이 서바이벌 RPG! PC·모바일 무료 플레이." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="뚱냥이 서바이벌 - FAT CAT GAMES" />
-  <meta property="og:description" content="5종 고양이·15종 스킬·초궁극·15강 대장간·긁는 복권·오늘의 챌린지까지! PC·모바일에서 바로 즐기는 도트 서바이벌 게임." />
+  <meta property="og:description" content="6종 고양이·15종 스킬·초궁극·15강 대장간·긁는 복권·오늘의 챌린지까지! PC·모바일에서 바로 즐기는 도트 서바이벌 게임." />
   <meta name="twitter:card" content="summary" />
   <title>뚱냥이 서바이벌 - 도트 고양이 슬롯 서바이벌</title>
   <style>
@@ -2790,7 +2790,7 @@
 
       <!-- Tier 3: Growth Hub (3 Equal Columns) -->
       <div class="title-growth-grid">
-        <button id="btnOpenCatSelect" class="pixel-btn sm"><span>🐱 고양이</span><span style="font-size:10px;color:#fde68a;">5종 선택</span></button>
+        <button id="btnOpenCatSelect" class="pixel-btn sm"><span>🐱 고양이</span><span style="font-size:10px;color:#fde68a;">6종 선택</span></button>
         <button id="btnOpenHideout" class="pixel-btn sm gold"><span>🏠 아지트</span><span style="font-size:10px;color:#fffbeb;"><span id="titleChuruPts">0</span>🐟</span></button>
         <button id="btnOpenCodex" class="pixel-btn sm"><span>📖 도감·업적</span><span style="font-size:10px;color:#fde68a;"><span id="titleAchCount">0</span>/12</span></button>
       </div>
@@ -3170,11 +3170,11 @@
     </div>
   </div>
 
-  <!-- Cat Character Select Modal (5 Cats) -->
+  <!-- Cat Character Select Modal (6 Cats) -->
   <div id="catSelectOverlay" class="overlay" style="z-index:47;">
     <div class="pixel-box slot-modal" style="border-color:#fde047;max-width:560px;">
       <div class="slot-header">
-        <div class="slot-title" style="color:#fde047;">🐱 고양이 캐릭터 선택 (5종)</div>
+        <div class="slot-title" style="color:#fde047;">🐱 고양이 캐릭터 선택 (6종)</div>
         <div class="gold-pill" style="padding:4px 10px;font-size:13px;">🐟 <span id="catSelectChuru">0</span></div>
       </div>
       <div class="slot-status" style="font-size:12px;">고양이마다 고유 패시브와 도트 외형이 달라요! 🐟 츄르 포인트로 해금할 수 있어요.</div>
@@ -3856,6 +3856,37 @@
     '.KK......KK.'
   ];
 
+
+  // Golden Retriever (12x12) — floppy ears, cute muzzle & happy pink tongue, wagging tail!
+  const RETRIEVER_MAT_1 = [
+    '...KKKKKK...',
+    '.KKOOOOOOKK.',
+    'KDDOOOOOODDK',
+    'KDKOOKOOKDK.',
+    'KDKOCKKCODK.',
+    '.KKOOCPOOKK.',
+    '..KKRRRRKK..',
+    '.KKOOCOOOKK.',
+    'KOOOCCCOOOK.',
+    'K.KOOCOOOK..',
+    '..KCC..CCK..',
+    '..KK....KK..'
+  ];
+  const RETRIEVER_MAT_2 = [
+    '...KKKKKK...',
+    '.KKOOOOOOKK.',
+    'KDDOOOOOODDK',
+    '.KDKOOKOOKDK',
+    '.KDKOCKKCODK',
+    '.KKOOCPOOKK.',
+    '..KKRRRRKK..',
+    '.KKOOCOOOKK.',
+    '.KOOCCCOOOKK',
+    '..KOOCOOOK.K',
+    '.KCC....CCK.',
+    '.KK......KK.'
+  ];
+
   // Gray Mouse (10x10)
   const MOUSE_MAT = [
     '.KK....KK.',
@@ -4248,6 +4279,49 @@
     '.KOOOOCCCCOOOOK.',
     '.KKCCKKKKKKCCKK.',
     '.KK..........KK.'
+  ];
+
+
+  // Lv.100 Exclusive Mega Golden Retriever Hero (18x18) — Golden Crown + Floppy Ears + Billowing Red Hero Cape + Golden Star!
+  const CHUBBY_RETRIEVER_MAT_1 = [
+    '.....K..YY..K.....',
+    '....KYYYYYYYYK....',
+    '..KKKOOOOOOOOOKKK.',
+    '.KDDKOOOOOOOOOKDDK',
+    'KDDDOOKWOOOWKOODDK',
+    'KDDDOOOCCKKCCOOODK',
+    'KDDKOOOCCPPCCOOODK',
+    '.KK.KKRRRRRRRRKK..',
+    '..KRRROCCYYCCORRK.',
+    '.KRRROOCCCCCCORRRK',
+    'KRRROOOCCCCCCORRRK',
+    'KRR.KOOCCCCCCOK.RK',
+    'KR..KOOCCCCCCOK..K',
+    '....KOOOCCCCOOK...',
+    '....KOOOOCCOOOK...',
+    '....KKCCKKKKCCK...',
+    '.....KK......KK...',
+    '..................'
+  ];
+  const CHUBBY_RETRIEVER_MAT_2 = [
+    '..................',
+    '.....K..YY..K.....',
+    '....KYYYYYYYYK....',
+    '..KKKOOOOOOOOOKKK.',
+    '.KDDKOOOOOOOOOKDDK',
+    'KDDDOOKWOOOWKOODDK',
+    'KDDDOOOCCKKCCOOODK',
+    'KDDKOOOCCPPCCOOODK',
+    '.KK.KKRRRRRRRRKK..',
+    '.KRRRROCCYYCCORRK.',
+    'KRRRROOCCCCCCORRRK',
+    'KRR.KOOCCCCCCOKRRK',
+    '.K..KOOCCCCCCOK.RK',
+    '....KOOOCCCCOOK..K',
+    '....KOOOOCCOOOK...',
+    '...KKCCKKKKKKCCK..',
+    '...KK..........KK.',
+    '..................'
   ];
 
   // New Escalating Enemies & Rare Monster & Mobile Cart (포장마차)
@@ -4854,6 +4928,12 @@
       passive: '연사형: 공격 속도 +15%, 공격력 +8%',
       pal: { 'K': '#1c1917', 'O': '#f5e6cc', 'D': '#573b26', 'C': '#fffbeb', 'P': '#fb7185', 'R': '#8b5cf6', 'Y': '#fde047', 'W': '#ffffff' },
       apply: s => { s.atkSpd += 0.15; s.dmgMult += 0.08; }
+    },
+    {
+      id: 'yuchapchu', name: '유찹츄', cost: 0, isDog: true,
+      passive: '리트리버: 공격력 +10%, 최대 체력 +15%, 경험치 획득 +15%',
+      pal: { 'K': '#1b1124', 'O': '#ff9f43', 'D': '#e67e22', 'C': '#fff0d4', 'P': '#ff8fa3', 'R': '#ef4444', 'Y': '#fde047', 'W': '#ffffff' },
+      apply: s => { s.dmgMult += 0.10; s.maxHp = Math.round(s.maxHp * 1.15); s.xpMult += 0.15; }
     }
   ];
 
@@ -4942,11 +5022,15 @@
 
   function applyCatCharacterSprites(catId) {
     const def = CAT_CHARACTERS.find(c => c.id === catId) || CAT_CHARACTERS[0];
-    SPRITES.cat1 = createSpriteCanvas(CAT_MAT_1, def.pal, 3);
-    SPRITES.cat2 = createSpriteCanvas(CAT_MAT_2, def.pal, 3);
-    SPRITES.chubby1 = createSpriteCanvas(CHUBBY_MAT_1, def.pal, 4);
-    SPRITES.chubby2 = createSpriteCanvas(CHUBBY_MAT_2, def.pal, 4);
-    SPRITES.catBig = createSpriteCanvas(CAT_MAT_1, def.pal, 8);
+    const m1 = def.isDog ? RETRIEVER_MAT_1 : CAT_MAT_1;
+    const m2 = def.isDog ? RETRIEVER_MAT_2 : CAT_MAT_2;
+    const cm1 = def.isDog ? CHUBBY_RETRIEVER_MAT_1 : CHUBBY_MAT_1;
+    const cm2 = def.isDog ? CHUBBY_RETRIEVER_MAT_2 : CHUBBY_MAT_2;
+    SPRITES.cat1 = createSpriteCanvas(m1, def.pal, 3);
+    SPRITES.cat2 = createSpriteCanvas(m2, def.pal, 3);
+    SPRITES.chubby1 = createSpriteCanvas(cm1, def.pal, 4);
+    SPRITES.chubby2 = createSpriteCanvas(cm2, def.pal, 4);
+    SPRITES.catBig = createSpriteCanvas(m1, def.pal, 8);
     const tc = document.getElementById('titleCatCanvas');
     if (tc) {
       const tg = tc.getContext('2d');
@@ -5442,7 +5526,7 @@
       stats: { totalKills: 0, bossKills: 0, lotteryWins: 0, maxEnhance: 0, maxStage: 0, totalGoldEarned: 0, ultCount: 0, chubbyReached: 0 },
       achievements: [],
       selectedCat: 'cheese',
-      unlockedCats: ['cheese'],
+      unlockedCats: ['cheese', 'yuchapchu'],
       dailyClaimedDate: '',
       endlessRecords: []
     };
@@ -5829,7 +5913,7 @@
     const st = computePlayerStats();
     const statsList = document.getElementById('statsList');
     const rows = [
-      ['형태', state.player.isChubbyCat ? '🐱 충격의 뚱냥이' : '치즈냥'],
+      ['형태', META_DATA.selectedCat === 'yuchapchu' ? (state.player.isChubbyCat ? '🐶 초대형 유찹츄' : '🐶 유찹츄') : (state.player.isChubbyCat ? '🐱 충격의 뚱냥이' : (CAT_CHARACTERS.find(c=>c.id===META_DATA.selectedCat)?.name || '치즈냥'))],
       ['최대 체력', `${Math.round(st.maxHp)}`],
       ['방어력', `${Math.round(st.defense)}`],
       ['부활 횟수', `${Math.round(st.revive)}회`],
@@ -7817,15 +7901,90 @@
     } catch (e) {}
   }
 
+
+  // Golden Retriever (유찹츄) Exclusive Dialogue Lines (8 categories)
+  const DOG_LINES = {
+    general: [
+      '산책이다멍!! …어라, 여긴 공원이 아닌데멍?!',
+      '주인님 어디 갔멍?! 내 간식 가방 들고 갔지멍!',
+      '꼬리가 너무 흔들려서 방향 잡기 힘들다멍!',
+      '저기요! 같이 공놀이할 사람 없멍?!',
+      '배고프다멍… 고구마 말랭이 한 개만 줘멍!',
+      '사료 그릇 소리 들린 것 같멍! 귀 쫑긋!',
+      '이 녀석들 다 쫓아내면 산책 두 바퀴 시켜주는 거지멍?',
+      '나 착한 강아지 맞지멍? 헤헤, 칭찬해줘멍!',
+      '달이 두 개나 떴멍! 공이 두 개인 줄 알았멍!',
+      '로봇청소기다!! 왈왈!! 저리 가라멍!!',
+      '공! 공 던져줘멍! 털실이라도 괜찮다멍!',
+      '냄새 맡느라 바쁘다멍! 킁킁킁!',
+      '주인님 무릎… 나 다 커서도 올라갈 수 있다멍!',
+      '혀가 자꾸 나온다멍… 헤헤헤!',
+      '앞발 하이파이브! …어, 몬스터가 날아갔멍?',
+      '집에 가면 현관문 앞에서 3시간 기다릴 거다멍!',
+      '우다다 타임이다멍!! 아무도 못 말린다멍!!',
+      '살찐 거 아니다멍! 털이 복실복실한 거다멍!',
+      '저 멀리서 뼈다귀 냄새 나는 것 같멍!',
+      '집에 빨리 돌아가서 배 뒤집고 자고 싶다멍!'
+    ],
+    puddle: [
+      '와!! 물웅덩이다멍!! 첨벙첨벙… 어라, 따갑멍?!',
+      '수영 시간이다멍!! …잠깐, 이 물 좀 차갑다멍!',
+      '물 털기 발사!! 부르르르! 주변 다 젖어라멍!',
+      '목욕은 싫은데 물웅덩이는 못 참겠다멍!'
+    ],
+    mud: [
+      '진흙탕이다멍!! 최고다멍!! (주인님한텐 비밀이다멍…)',
+      '발바닥에 진흙 묻었멍! 이대로 소파 올라가면 혼나겠지멍…'
+    ],
+    hurt: [
+      '깨갱!! 누가 내 복실한 엉덩이 때렸멍?!',
+      '아프다멍! 주인님, 호~ 하고 쓰다듬어줘멍!',
+      '내 소중한 빨간 스카프 건드리지 마라멍!',
+      '으르렁… 착한 찹츄도 화나면 무섭다멍!'
+    ],
+    sand: [
+      '모래다멍!! 땅 파기 터보 발동이다멍!!',
+      '모래사장 전력 질주!! 나 지금 치타보다 빠르다멍!',
+      '여기에 뼈다귀 숨겨놓으면 아무도 모르겠지멍?!'
+    ],
+    event: [
+      '으악!! 초대형 진공청소기다멍!! 제일 무섭다멍!!',
+      '진공청소기 코드만 물어뜯으면 끝나는 거 아니멍?!',
+      '와, 친구들이 엄청 많이 몰려온다멍! …어, 친구 아니멍?!',
+      '번쩍이는 황금 쥐다멍! 물어와야겠다멍!!',
+      '스킬꾸러미다멍! 주인님한테 물어다 줄 거다멍!',
+      '보스라고 안 무섭다멍! (꼬리가 살짝 내려갔다멍…)'
+    ],
+    loot: [
+      '반짝이는 골드다멍! 이걸로 개껌 공장 차린다멍!',
+      '자석 최고다멍! 가만히 있어도 간식이 입으로 온다멍!',
+      '보물상자다멍! 안에 테니스공 들어있으면 좋겠다멍!',
+      '대장간 아저씨, 15강 성공하면 뽀뽀해줄 거다멍!',
+      '다음 레벨업엔 무조건 갬블 대박이다멍! 왈왈!',
+      '포장마차에서 맛있는 냄새 난다멍! 킁킁!'
+    ],
+    chubby: [
+      '우와!! 나 초대형 황금 리트리버가 됐다멍!!',
+      '이제 꼬리 한 번만 흔들어도 바람이 태풍이다멍!',
+      '주인님! 나 커졌어도 여전히 아기 강아지다멍!',
+      '몬스터들아! 거대 찹츄의 묵직한 앞발을 받아라멍!',
+      '이 크기면 침대 혼자 다 차지할 수 있다멍! 헤헤!',
+      '간식? 이제 10kg 포대째로 먹는다멍!!'
+    ]
+  };
+
   function sayCatLine(cat = 'general', force = false) {
     if (USER_PREFS.hideCatLines) return;
     const sp = state.speech;
     if (!force && sp.cooldown > 0) return;
-    let pool = CAT_LINES[cat] || CAT_LINES.general;
+    const curDef = CAT_CHARACTERS.find(c => c.id === META_DATA.selectedCat);
+    const isDog = !!(curDef && curDef.isDog);
+    const bank = isDog ? ((typeof CUR_LANG !== 'undefined' && CUR_LANG === 'en' && typeof EN_DATA !== 'undefined' && EN_DATA.dogLines) ? EN_DATA.dogLines : DOG_LINES) : CAT_LINES;
+    let pool = bank[cat] || bank.general;
     if (cat === 'general' && state.player.isChubbyCat && Math.random() < 0.45) {
-      pool = CAT_LINES.chubby;
+      pool = bank.chubby;
     } else if (cat === 'general' && Math.random() < 0.22) {
-      pool = CAT_LINES.loot;
+      pool = bank.loot;
     }
     sp.text = pool[randInt(0, pool.length - 1)];
     sp.timer = 3.2;
@@ -9455,7 +9614,7 @@
               SFX.uniqueFanfare();
               state.superWaves.push({ x: p.x, y: p.y, radius: 20, maxRadius: 320, life: 0.6, maxLife: 0.6, color: '#fde047' });
               addParticles(p.x, p.y, '#fde047', 26);
-              showToast('🔥 LV.100 도달! [충격의 뚱냥이]로 진화!! (스킬 데미지 x2 · 체력 x2 · 초당 리젠 x2)');
+              showToast(META_DATA.selectedCat === 'yuchapchu' ? '🔥 LV.100 도달! [초대형 황금 유찹츄]로 각성!! (스킬 데미지 x2 · 체력 x2 · 초당 리젠 x2)' : '🔥 LV.100 도달! [충격의 뚱냥이]로 진화!! (스킬 데미지 x2 · 체력 x2 · 초당 리젠 x2)');
               sayCatLine('chubby', true);
             }
             updateHud();
@@ -9536,7 +9695,7 @@
     const xpPct = isMaxLv ? 100 : Math.min(100, (p.xp / p.xpNeed) * 100);
     document.getElementById('xpBarFill').style.width = `${xpPct}%`;
     document.getElementById('xpBarLabel').textContent = isMaxLv
-      ? '👑 LV 100 MAX · 🐱 충격의 뚱냥이! (공격x2 · 체력x2 · 리젠x2)'
+      ? (META_DATA.selectedCat === 'yuchapchu' ? '👑 LV 100 MAX · 🐶 초대형 황금 유찹츄! (공격x2 · 체력x2 · 리젠x2)' : '👑 LV 100 MAX · 🐱 충격의 뚱냥이! (공격x2 · 체력x2 · 리젠x2)')
       : `LV ${p.level}/${MAX_PLAYER_LEVEL} · EXP ${Math.floor(p.xp)} / ${p.xpNeed}`;
 
     const hpPct = Math.max(0, (p.hp / p.maxHp) * 100);
@@ -10011,12 +10170,48 @@
       ? (Math.floor(p.animTime) % 2 === 0 ? SPRITES.chubby1 : SPRITES.chubby2)
       : (Math.floor(p.animTime) % 2 === 0 ? SPRITES.cat1 : SPRITES.cat2);
     if (isChubby) {
+      const _curC = CAT_CHARACTERS.find(c => c.id === META_DATA.selectedCat);
+      const _isDogHero = !!(_curC && _curC.isDog);
       ctx.save();
-      ctx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(px, py, 36, 0, Math.PI * 2);
-      ctx.stroke();
+      if (_isDogHero) {
+        const pulse = Math.sin(performance.now() * 0.008) * 3;
+        const grad = ctx.createRadialGradient(px, py, 10, px, py, 44 + pulse);
+        grad.addColorStop(0, 'rgba(254, 240, 138, 0.36)');
+        grad.addColorStop(0.65, 'rgba(251, 146, 60, 0.18)');
+        grad.addColorStop(1, 'rgba(251, 146, 60, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(px, py, 44 + pulse, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.95)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(px, py, 39 + pulse * 0.5, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(239, 68, 68, 0.75)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.arc(px, py, 45 - pulse * 0.4, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        // 4 orbiting golden star sparkles for Hero Yuchapchu!
+        const ang0 = performance.now() * 0.003;
+        for (let k = 0; k < 4; k++) {
+          const a = ang0 + (Math.PI / 2) * k;
+          const sx = px + Math.cos(a) * 42;
+          const sy = py + Math.sin(a) * 42;
+          ctx.fillStyle = k % 2 === 0 ? '#fef08a' : '#fb923c';
+          ctx.fillRect(Math.floor(sx - 3), Math.floor(sy - 1), 6, 2);
+          ctx.fillRect(Math.floor(sx - 1), Math.floor(sy - 3), 2, 6);
+        }
+      } else {
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(px, py, 36, 0, Math.PI * 2);
+        ctx.stroke();
+      }
       ctx.restore();
     }
     if (state.feverTimer > 0) {
@@ -11005,9 +11200,9 @@
       ]
     },
     {
-      title: '6/6 · 🐱 5종 고양이 · 🏠 아지트 · 💾 자동저장',
+      title: '6/6 · 🐱 6종 고양이 · 🏠 아지트 · 💾 자동저장',
       bullets: [
-        '<b>🐱 고양이 5종 & 🏠 뚱냥 아지트</b>: 클리어·게임오버·업적으로 모은 <b>🐟 츄르 포인트</b>로 새 고양이 해금 및 영구 능력치를 강화하세요.',
+        '<b>🐱 고양이 6종 & 🏠 뚱냥 아지트</b>: 클리어·게임오버·업적으로 모은 <b>🐟 츄르 포인트</b>로 새 고양이 해금 및 영구 능력치를 강화하세요.',
         '<b>🔄 자동 저장 & 🔐 코드 백업</b>: 스테이지 클리어마다 자동 저장되며, <b>이어하기</b> 창에서 <code>FATCAT1:...</code> 코드로 PC↔모바일 데이터 이동이 가능해요.',
         '<b>📸 택배 송장 저장 & 📲 앱 설치</b>: 클리어·게임오버 시 전적 운송장 이미지를 저장하고, 모바일에서 홈 화면 앱으로 설치해 즐길 수 있어요!'
       ]
@@ -11455,13 +11650,13 @@
     triggerCatDash();
   });
 
-  // Cat Character Select Modal (5 Cats)
+  // Cat Character Select Modal (6 Cats)
   function renderCatSelectModal() {
     document.getElementById('catSelectChuru').textContent = META_DATA.churuPts.toLocaleString();
     const grid = document.getElementById('catSelectGrid');
     grid.innerHTML = '';
     CAT_CHARACTERS.forEach(cat => {
-      const unlocked = META_DATA.unlockedCats.includes(cat.id);
+      const unlocked = cat.cost === 0 || META_DATA.unlockedCats.includes(cat.id);
       const selected = META_DATA.selectedCat === cat.id;
       const card = document.createElement('div');
       card.className = `cat-card${selected ? ' selected' : ''}`;
@@ -11475,7 +11670,7 @@
           </button>
         </div>
       `;
-      const cSp = createSpriteCanvas(CAT_MAT_1, cat.pal, 3);
+      const cSp = createSpriteCanvas(cat.isDog ? RETRIEVER_MAT_1 : CAT_MAT_1, cat.pal, 3);
       const cg = card.querySelector('canvas').getContext('2d');
       cg.imageSmoothingEnabled = false;
       cg.drawImage(cSp, 2, 2, 48, 48);
@@ -12701,8 +12896,8 @@
     if (NET_SPRITE_CACHE[key]) return NET_SPRITE_CACHE[key];
     const def = CAT_CHARACTERS.find(c => c.id === key) || CAT_CHARACTERS[0];
     NET_SPRITE_CACHE[key] = {
-      cat1: createSpriteCanvas(CAT_MAT_1, def.pal, 3),
-      cat2: createSpriteCanvas(CAT_MAT_2, def.pal, 3)
+      cat1: createSpriteCanvas(def.isDog ? RETRIEVER_MAT_1 : CAT_MAT_1, def.pal, 3),
+      cat2: createSpriteCanvas(def.isDog ? RETRIEVER_MAT_2 : CAT_MAT_2, def.pal, 3)
     };
     return NET_SPRITE_CACHE[key];
   }
@@ -13538,6 +13733,71 @@
     end: ENDING_SCENES.map(s => s.text),
     go: GAMEOVER_SCENES.map(s => s.text),
     catLines: JSON.parse(JSON.stringify(CAT_LINES)),
+    dogLines: {
+      general: [
+        'Walkies time, woof!! ...Wait, this is not the park!',
+        'Where is my human?! You brought my treat bag, right?!',
+        'My tail is wagging so fast I can barely steer, woof!',
+        'Hey! Anyone wanna play fetch with me?!',
+        'Hungry, woof... Just one sweet potato chew, please!',
+        'Did I hear the kibble bowl?! Ears up!',
+        'If I chase them all away, do I get double walkies?',
+        'I am a good boy, right? Hehe, pet me!',
+        'Two moons?! I thought they were two giant tennis balls!',
+        'Robot vacuum!! BARK BARK!! Stay away, woof!!',
+        'Ball! Throw the ball! Even yarn works, woof!',
+        'Too busy sniffing everything! Sniff sniff!',
+        'I can still fit on your lap even when I grow up, woof!',
+        'Tongue out, maximum speed! Hehehe!',
+        'High paw! ...Oops, the monster flew away!',
+        'Not chubby, woof! Just extra fluffy golden fur!'
+      ],
+      puddle: [
+        'Ooh!! A puddle, woof!! Splash splash... hey, it stings!',
+        'Swim time!! ...Wait, this water is spicy!',
+        'Wet dog shake! Brrrr! Splash everyone, woof!',
+        'Hate baths, love puddles! Classic retriever!'
+      ],
+      mud: [
+        'Mud pit!! Best day ever!! (Don\'t tell my human...)',
+        'Muddy paws! I am definitely getting a bath tonight...'
+      ],
+      hurt: [
+        'Yelp!! Who bonked my fluffy butt, woof?!',
+        'Ow! Human, kiss it better and give belly rubs!',
+        'Hands off my favorite red scarf, woof!',
+        'Grrr... Even good boy Yuchapchu gets fierce!'
+      ],
+      sand: [
+        'Sand!! Digging turbo mode activated, woof!!',
+        'Beach sprint! Faster than a cheetah, woof!',
+        'If I bury a bone here nobody will find it!'
+      ],
+      event: [
+        'Aah!! Mega King Vacuum!! My arch-nemesis, woof!!',
+        'Can I just chew the vacuum cord to win?!',
+        'Whoa, so many new friends! ...Wait, not friends?!',
+        'Shiny Golden Rat! Gotta fetch it, woof!!',
+        'Skill Bundle! Bringing it straight to my human!',
+        'Not scared of the boss! (Tail tucked slightly...)'
+      ],
+      loot: [
+        'Shiny gold! Gonna build a giant bone factory, woof!',
+        'Magnet is the best! Treats fly right into my mouth!',
+        'Treasure chest! Hope there is a tennis ball inside!',
+        'Blacksmith, hit +15 and I will give you big kisses!',
+        'Jackpot next level-up for sure! Woof woof!',
+        'Street cart smells amazing! Sniff sniff!'
+      ],
+      chubby: [
+        'Whoa!! I became a MEGA GOLDEN RETRIEVER, woof!!',
+        'One tail wag creates a hurricane now, woof!',
+        'Human! Even this huge, I am still your baby puppy!',
+        'Monsters, feel the mighty paw of Mega Yuchapchu!',
+        'At this size I get the whole bed to myself! Hehe!',
+        'Treats? I eat whole 10kg bags now, woof!!'
+      ]
+    },
     dmgLabels: { ...SKILL_DMG_LABELS },
     dom: {}
   };
@@ -13575,7 +13835,8 @@
       tuxedo:  { name: 'Tuxedo Cat',   passive: 'Assassin: Crit +10%, Move SPD +10%' },
       calico:  { name: 'Calico Chonk', passive: 'Lucky: Gold +25%, Slot Luck +8%' },
       rusblue: { name: 'Russian Blue', passive: 'Tank: Max HP +30%, DEF +4, Regen +1.5/s' },
-      siamese: { name: 'Siamese Cat',  passive: 'Rapid: ATK SPD +15%, ATK +8%' }
+      siamese: { name: 'Siamese Cat',  passive: 'Rapid: ATK SPD +15%, ATK +8%' },
+      yuchapchu: { name: 'Yuchapchu',    passive: 'Golden Retriever: ATK +10%, Max HP +15%, EXP +15%' }
     },
     metaUp: {
       hp:        { name: 'Base Max HP',   desc: lv => `Max HP +${lv * 5}% (Next: +${(lv + 1) * 5}%)` },
@@ -13640,8 +13901,8 @@
         '<b>🔨 Blacksmith Forge</b>: Upgrade up to <b>+15</b> with zero destruction! <b>Mythic +15 → 👑 Hyper Ascended!</b>',
         '<b>⚗️ Synthesis</b>: Combine 3 same-rarity items (3 Uniques → <b>100% Mythic!</b>) & use 🔃 Sort / 🧹 Bulk Sell.'
       ]},
-      { title: '6/6 · 🐱 5 Cats · 🏠 Hideout · 💾 Save', bullets: [
-        '<b>🐱 5 Cats & 🏠 Hideout</b>: Spend <b>🐟 Churu Points</b> to unlock cats & permanent upgrades!',
+      { title: '6/6 · 🐱 6 Cats · 🏠 Hideout · 💾 Save', bullets: [
+        '<b>🐱 6 Cats & 🏠 Hideout</b>: Spend <b>🐟 Churu Points</b> to unlock cats & permanent upgrades!',
         '<b>🔄 Auto-Save & Backup Code</b>: Auto-saves every stage clear. Copy your <code>FATCAT1:...</code> code to transfer between PC & Mobile!',
         '<b>📸 Waybill Card & 📲 PWA</b>: Save your delivery waybill PNG or install as a fullscreen mobile app!'
       ]}
@@ -13877,7 +14138,7 @@
     '📅 챌린지': '📅 Daily',
     '📂 이어하기': '📂 Continue',
     '🐱 고양이': '🐱 Cats',
-    '5종 선택': '5 Cats',
+    '6종 선택': '6 Cats',
     '🏠 아지트': '🏠 Hideout',
     '📖 도감·업적': '📖 Codex',
     '🎬 컷신 극장': '🎬 Cutscenes',
@@ -14046,6 +14307,10 @@
     // Stat labels
     '형태': 'Form',
     '🐱 충격의 뚱냥이': '🐱 Mega Chonk Cat',
+    '🔥 LV.100 도달! [초대형 황금 유찹츄]로 각성!! (스킬 데미지 x2 · 체력 x2 · 초당 리젠 x2)': '🔥 LV.100! Evolved into [MEGA GOLDEN YUCHAPCHU]!! (DMG×2 · HP×2 · Regen×2)',
+    '👑 LV 100 MAX · 🐶 초대형 황금 유찹츄! (공격x2 · 체력x2 · 리젠x2)': '👑 LV 100 MAX · 🐶 MEGA YUCHAPCHU! (ATK×2 · HP×2 · Regen×2)',
+    '🐶 초대형 유찹츄': '🐶 Mega Yuchapchu',
+    '🐶 유찹츄': '🐶 Yuchapchu',
     '치즈냥': 'Cheese Cat',
     '최대 체력': 'Max HP',
     '방어력': 'Defense',
@@ -14104,7 +14369,7 @@
     '📖 오프닝 프롤로그 보기': '📖 Opening Prologue',
     '🎬 100스테이지 엔딩 미리보기': '🎬 Stage 100 Ending',
     '😿 게임오버 컷신 미리보기': '😿 Game Over Scene',
-    '🐱 고양이 캐릭터 선택 (5종)': '🐱 Select Cat Character (5)',
+    '🐱 고양이 캐릭터 선택 (6종)': '🐱 Select Cat Character (6)',
     '고양이마다 고유 패시브와 도트 외형이 달라요! 🐟 츄르 포인트로 해금할 수 있어요.': 'Each cat has a unique passive & pixel art! Unlock with 🐟 Churu Points.',
     '선택됨': 'Selected',
     '선택하기': 'Select',
