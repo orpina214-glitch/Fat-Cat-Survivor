@@ -1729,6 +1729,39 @@
       .lottery-slots { gap: 7px; }
     }
 
+    /* Intro Splash 1: M9 ACADEMY (Fade in 1.5s -> Hold 1.5s -> Fade out 1.5s = 4.5s) */
+    #m9Splash {
+      position: absolute;
+      inset: 0;
+      background: #07050d;
+      z-index: 61;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    #m9Splash.active {
+      display: flex;
+    }
+    .m9-inner {
+      text-align: center;
+      opacity: 0;
+      animation: m9FadeInOut 4.5s ease-in-out forwards;
+    }
+    .m9-title {
+      font-size: clamp(26px, 5.6vw, 44px);
+      font-weight: 900;
+      letter-spacing: 5px;
+      color: #f8fafc;
+      text-shadow: 0 0 18px rgba(255, 255, 255, 0.35), 2px 2px 0 #000;
+    }
+    @keyframes m9FadeInOut {
+      0%      { opacity: 0; transform: scale(0.97); }
+      33.33%  { opacity: 1; transform: scale(1); }
+      66.67%  { opacity: 1; transform: scale(1); }
+      100%    { opacity: 0; transform: scale(1.01); }
+    }
+
     /* Studio Splash Screen ("FAT CAT GAMES") */
     #studioSplash {
       position: absolute;
@@ -2709,6 +2742,73 @@
     body.lang-en .overlay > .pixel-box::after {
       content: '🐾 FAT CAT BOX';
     }
+
+    /* 15. High-Contrast Cardboard Typography Fix (Laser-Targeted: Dark Boxes = Bright Text, Kraft Cardboard = Deep Espresso Text) */
+    /* 1) Dark dialog/tray boxes MUST always have crisp bright text */
+    .gold-pill, .gold-pill span {
+      color: #fde047 !important;
+      text-shadow: 1px 1px 0 #000 !important;
+      font-weight: 900 !important;
+    }
+    #prologueDialog, .prologue-dialog {
+      color: #fff8e7 !important;
+      text-shadow: 1px 1px 0 #000 !important;
+      font-weight: 600 !important;
+    }
+    .lottery-card-wrap > div:not(#lotteryCardTitle):not(.lottery-slots),
+    .shop-panel [style*="color:#cbd5e1"],
+    .shop-panel [style*="color:#94a3b8"],
+    .setting-row [style*="color:#94a3b8"],
+    .backup-box [style*="color:#94a3b8"],
+    .cat-card [style*="color:#cbd5e1"] {
+      color: #fef3c7 !important;
+      font-weight: 700;
+    }
+    /* 2) Text sitting directly on light kraft cardboard MUST be deep espresso brown */
+    .shop-top > div:first-child > div:not(.shop-title),
+    .overlay > .pixel-box .slot-header > div:not(.gold-pill):not(.slot-title),
+    .overlay > .pixel-box .prologue-actions > div,
+    #cutsceneHubOverlay .pixel-box > div:not(.slot-header):not(.cutscene-hub-btns),
+    #pauseOverlay .pixel-box > div:not(.slot-title):not(#pauseStatsBox):not([style*="flex"]),
+    #shopBackOverlay .pixel-box > div:not(.slot-title):not([style*="flex"]),
+    #quitConfirmOverlay .pixel-box > div:not(.slot-title):not([style*="flex"]),
+    #goodbyeOverlay .pixel-box > div:not(.slot-title):not([style*="flex"]),
+    #saveLoadOverlay .pixel-box > div#saveLoadDesc,
+    #hideoutOverlay .pixel-box > div:not(.slot-header):not(#hideoutGrid):not([style*="flex"]),
+    #catSelectOverlay .pixel-box > div:not(.slot-header):not(#catSelectGrid):not([style*="flex"]),
+    #coopOverlay .pixel-box > div:not(.slot-header):not(.coop-section):not(.coop-status-pill) {
+      color: #2b170a !important;
+      font-weight: 800 !important;
+      text-shadow: 0 1px 0 rgba(255, 248, 231, 0.55) !important;
+    }
+    .overlay > .pixel-box .slot-header > div:not(.gold-pill):not(.slot-title) span,
+    .overlay > .pixel-box .slot-header > div:not(.gold-pill):not(.slot-title) b {
+      color: #7c2d12 !important;
+      font-weight: 900;
+    }
+    /* 3) Summary / Altar / Codex progress boxes get dark espresso cards with bright cream & gold text */
+    #altarDesc, #stageClearSummary, #gameOverSummary, #codexProgressBar {
+      background: #2b180d !important;
+      border: 2.5px solid #1e1007 !important;
+      border-radius: 6px !important;
+      padding: 10px 12px !important;
+      color: #fff8e7 !important;
+      text-shadow: none !important;
+      font-weight: 700 !important;
+    }
+    #altarDesc b, #stageClearSummary b, #gameOverSummary b, #codexProgressBar {
+      color: #fde047 !important;
+    }
+    /* 4) Modal titles pop cleanly against warm kraft cardboard */
+    .overlay > .pixel-box .slot-title {
+      color: #fff8e7 !important;
+      text-shadow:
+        -1.5px -1.5px 0 #2b170a,
+         1.5px -1.5px 0 #2b170a,
+        -1.5px  1.5px 0 #2b170a,
+         1.5px  1.5px 0 #2b170a,
+         0 3px 0 #1a0d05 !important;
+    }
   </style>
 </head>
 <body>
@@ -2718,8 +2818,15 @@
   <!-- Toast -->
   <div id="toast">알림</div>
 
+  <!-- M9 ACADEMY Intro Splash (1.5s in -> 1.5s hold -> 1.5s out) -->
+  <div id="m9Splash" class="active" title="클릭하여 건너뛰기">
+    <div class="m9-inner">
+      <div class="m9-title">M9 ACADEMY</div>
+    </div>
+  </div>
+
   <!-- Studio Splash Screen -->
-  <div id="studioSplash" class="active" title="클릭하여 건너뛰기">
+  <div id="studioSplash" title="클릭하여 건너뛰기">
     <div class="splash-inner">
       <div class="splash-paw">🐾</div>
       <div class="splash-title">FAT CAT GAMES</div>
@@ -2979,7 +3086,7 @@
       <div class="shop-top">
         <div>
           <div id="shopTitle" class="shop-title">🏪 뚱냥 장비 상점 · STAGE 1 출격 준비</div>
-          <div style="font-size:12px;color:#cbd5e1;margin-top:2px;">
+          <div style="font-size:12px;color:#2b170a;font-weight:800;margin-top:2px;">
             스테이지 클리어마다 일반~레어 상품이 랜덤 갱신됩니다. 자물쇠(🔒)로 1개를 다음 스테이지까지 고정할 수 있어요!
           </div>
         </div>
@@ -3452,6 +3559,8 @@
 
 <script>
 (() => {
+  let __i18nReady = false;
+  let __metaReady = false;
   'use strict';
 
   /* =========================================================
@@ -4229,6 +4338,162 @@
       '..........',
       '..........'
     ],
+    dog_bite: [
+      '.KKKKKKKK.',
+      'KWWWWWWWWK',
+      'KWWKWWKWWK',
+      'KW.KWWK.WK',
+      'K........K',
+      'KR.KWWK.RK',
+      'KRRWWWWWRK',
+      'KRRRRRRRRK',
+      '.KKKKKKKK.',
+      '..........'
+    ],
+    dog_tail: [
+      '......KKKK',
+      '.....KOOOK',
+      '....KOOYYK',
+      '...KOOYYK.',
+      '..KOOYYK..',
+      '.KOOYYK...',
+      'KOOYYK....',
+      'KYYKK.....',
+      'KKK.......',
+      '..........'
+    ],
+    dog_dig: [
+      '..........',
+      '...KKKK...',
+      '..KDDDDK..',
+      '.KDYYYYDK.',
+      'KDDYYYYDDK',
+      'KDDDDDDDDK',
+      'KKKDDDDKKK',
+      '..KDDDDK..',
+      '.KK....KK.',
+      '..........'
+    ],
+    dog_zone: [
+      '..KKKKKK..',
+      '.KYYYYYYK.',
+      'KYYWWWWYYK',
+      'KYWYYYYWYK',
+      'KYWYKKYWYK',
+      'KYWYYYYWYK',
+      'KYYWWWWYYK',
+      '.KYYYYYYK.',
+      '..KKKKKK..',
+      '..........'
+    ],
+    dog_howl: [
+      '...KKKK...',
+      '..KYYYYK..',
+      '.KYYWWYYK.',
+      'KYWCCCCWYK',
+      'KYWCWWCWYK',
+      'KYWCCCCWYK',
+      '.KYYWWYYK.',
+      '..KYYYYK..',
+      '...KKKK...',
+      '..........'
+    ],
+    dog_fetch: [
+      '..KKKKKK..',
+      '.KYYYYYYK.',
+      'KYYOOOYYYK',
+      'KYOOOOOOYK',
+      'KYOOYYOOYK',
+      'KYOOYYOOYK',
+      'KYOOOOOOYK',
+      'KYYOOOYYYK',
+      '.KYYYYYYK.',
+      '..KKKKKK..'
+    ],
+    dog_tennis: [
+      '..KKKKKK..',
+      '.KGGGGGGK.',
+      'KGGWWWWGGK',
+      'KGWGGGGWGK',
+      'KGGGGGGGGK',
+      'KGGGGGGGGK',
+      'KGWGGGGWGK',
+      'KGGWWWWGGK',
+      '.KGGGGGGK.',
+      '..KKKKKK..'
+    ],
+    dog_biscuit: [
+      '..KKKKKK..',
+      '.KYYYYYYK.',
+      'KYYOOOYYYK',
+      'KYOYKKYOYK',
+      'KYYYYYYYYK',
+      'KYYKYYKYYK',
+      'KYYYYYYYYK',
+      'KYOOOOOOYK',
+      '.KYYYYYYK.',
+      '..KKKKKK..'
+    ],
+    dog_whirl: [
+      '..KKKKKK..',
+      '.KCCCCCCK.',
+      'KCCWWWWCCK',
+      'KCWCCCCWCK',
+      'KCWCWWCWCK',
+      'KCWCWWCWCK',
+      'KCWCCCCWCK',
+      'KCCWWWWCCK',
+      '.KCCCCCCK.',
+      '..KKKKKK..'
+    ],
+    dog_paw: [
+      '.KK....KK.',
+      'KYYK..KYYK',
+      '.KK.KK.KK.',
+      '...KYYK...',
+      '..KYYYYK..',
+      '.KYYYYYYK.',
+      '.KYYWWYYK.',
+      '.KYYYYYYK.',
+      '..KKKKKK..',
+      '..........'
+    ],
+    dog_frisbee: [
+      '..KKKKKK..',
+      '.KCCCCCCK.',
+      'KCCWWWWCCK',
+      'KCWCCCCWCK',
+      'KCWYYYYWCK',
+      'KCWYYYYWCK',
+      'KCWCCCCWCK',
+      'KCCWWWWCCK',
+      '.KCCCCCCK.',
+      '..KKKKKK..'
+    ],
+    dog_bone_rain: [
+      '.KK....KK.',
+      'KWWK..KWWK',
+      'KWWKKKKWWK',
+      '.KKWWWWKK.',
+      '..KWWWWK..',
+      '..KWWWWK..',
+      '.KKWWWWKK.',
+      'KWWKKKKWWK',
+      'KWWK..KWWK',
+      '.KK....KK.'
+    ],
+    dog_zoomies: [
+      '..KKKKKK..',
+      '.KYYYYYYK.',
+      'KYYWWWWYYK',
+      'KYWOOOOOWK',
+      'KYWOYYYYWK',
+      'KYYWWWWYYK',
+      '.KKYYYYKK.',
+      '..KRRRRK..',
+      '.KRR..RRK.',
+      '..KK..KK..'
+    ],
     meow_shout: [
       '......KK..',
       '....KKYYK.',
@@ -4884,12 +5149,28 @@
     return BIOMES[getCurrentBiomeIndex()];
   }
 
-  function drawIconToCanvas(canvasEl, iconKey) {
-    if (!canvasEl || !SPRITES.icons[iconKey]) return;
-    const g = canvasEl.getContext('2d');
+  const DOG_ICON_MAP = {
+    yarn: 'dog_tennis',
+    fishbone: 'dog_bone_rain',
+    tuna: 'dog_bone_rain',
+    hairball: 'dog_biscuit',
+    scratch: 'dog_whirl',
+    paw_stamp: 'dog_paw'
+  };
+  function isDogCharActive() {
+    if (!__metaReady) return false;
+    const c = (typeof CAT_CHARACTERS !== 'undefined' && typeof META_DATA !== 'undefined')
+      ? CAT_CHARACTERS.find(x => x.id === META_DATA.selectedCat) : null;
+    return !!(c && c.isDog);
+  }
+  function drawIconToCanvas(cv, iconKey) {
+    if (!cv) return;
+    const g = cv.getContext('2d');
     g.imageSmoothingEnabled = false;
-    g.clearRect(0, 0, canvasEl.width, canvasEl.height);
-    g.drawImage(SPRITES.icons[iconKey], 0, 0, canvasEl.width, canvasEl.height);
+    g.clearRect(0, 0, cv.width, cv.height);
+    const resolvedKey = (isDogCharActive() && DOG_ICON_MAP[iconKey]) ? DOG_ICON_MAP[iconKey] : iconKey;
+    const sp = SPRITES.icons[resolvedKey] || SPRITES.icons.gold;
+    g.drawImage(sp, 0, 0, cv.width, cv.height);
   }
 
   /* =========================================================
@@ -4941,13 +5222,29 @@
     punch: 'melee', scratch: 'melee', paw_stamp: 'melee', meow_shout: 'melee',
     yarn: 'proj', laser: 'proj', fishbone: 'proj', milk: 'proj',
     catnip: 'zone', tuna: 'zone', box: 'zone', hairball: 'zone',
-    bell: 'elem', churu_beam: 'elem', feather: 'elem'
+    bell: 'elem', churu_beam: 'elem', feather: 'elem',
+    dog_bite: 'melee', dog_tail_whip: 'melee', dog_dig_quake: 'melee',
+    dog_frisbee: 'proj', dog_tennis_cannon: 'proj', dog_bone_gatling: 'proj',
+    dog_bone_rain: 'zone', dog_mud_splash: 'zone', dog_sniff_mark: 'zone',
+    dog_zoomies: 'elem', dog_howl_buff: 'elem', dog_fetch_meteor: 'elem'
   };
 
   function calcSkillPreviewStats(id, lv) {
     if (lv <= 0) return null;
     const isUlt = lv >= MAX_SKILL_LV;
     switch (id) {
+      case 'dog_bite':          return { dmg: Math.round(isUlt ? 58 : 11 + lv * 4.0), cd: isUlt ? 0.48 : Math.max(0.55, 0.98 - lv * 0.045), cnt: isUlt ? 4 : 1 };
+      case 'dog_tail_whip':     return { dmg: Math.round(isUlt ? 34 : 7 + lv * 2.6), cd: isUlt ? 0.18 : 0.28, cnt: isUlt ? 4 : (lv >= 6 ? 3 : 2), rad: Math.round(isUlt ? 115 : 66 + lv * 4.5) };
+      case 'dog_dig_quake':     return { dmg: Math.round(isUlt ? 64 : 12 + lv * 4.4), cd: isUlt ? 1.05 : Math.max(1.15, 2.00 - lv * 0.07), cnt: isUlt ? 3 : 1, rad: Math.round(isUlt ? 110 : 62 + lv * 5) };
+      case 'dog_tennis_cannon': return { dmg: Math.round(isUlt ? 46 : 9 + lv * 3.4), cd: isUlt ? 0.80 : Math.max(0.90, 1.55 - lv * 0.06), cnt: isUlt ? 5 : (1 + Math.floor((lv - 1) / 3)) };
+      case 'dog_bone_gatling':  return { dmg: Math.round(isUlt ? 32 : 6 + lv * 2.4), cd: isUlt ? 0.65 : Math.max(0.75, 1.35 - lv * 0.055), cnt: isUlt ? 7 : (2 + Math.floor(lv / 2)) };
+      case 'dog_mud_splash':    return { dmg: Math.round(isUlt ? 40 : 8 + lv * 3.0), cd: isUlt ? 0.90 : Math.max(1.00, 1.70 - lv * 0.06), cnt: isUlt ? 12 : (4 + Math.floor(lv / 2)) };
+      case 'dog_sniff_mark':    return { dmg: Math.round(isUlt ? 34 : 6 + lv * 2.6), cd: isUlt ? 1.15 : Math.max(1.30, 2.20 - lv * 0.08), rad: Math.round(isUlt ? 130 : 68 + lv * 6) };
+      case 'dog_howl_buff':     return { dmg: Math.round(isUlt ? 62 : 12 + lv * 4.2), cd: isUlt ? 1.80 : Math.max(2.00, 3.20 - lv * 0.10), rad: Math.round(isUlt ? 290 : 170 + lv * 10) };
+      case 'dog_fetch_meteor':  return { dmg: Math.round(isUlt ? 74 : 15 + lv * 5.0), cd: isUlt ? 1.25 : Math.max(1.40, 2.35 - lv * 0.08), cnt: isUlt ? 3 : 1 };
+      case 'dog_frisbee':   return { dmg: Math.round(isUlt ? 50 : 10 + lv * 3.6), cd: isUlt ? 0.85 : Math.max(0.95, 1.65 - lv * 0.06), cnt: isUlt ? 5 : (1 + Math.floor(lv / 3)) };
+      case 'dog_bone_rain': return { dmg: Math.round(isUlt ? 72 : 14 + lv * 5.0), cd: isUlt ? 1.10 : Math.max(1.20, 2.15 - lv * 0.08), rad: Math.round(isUlt ? 105 : 54 + lv * 4.5) };
+      case 'dog_zoomies':   return { dmg: Math.round(isUlt ? 56 : 11 + lv * 4.0), cd: isUlt ? 1.25 : Math.max(1.35, 2.25 - lv * 0.08), rad: Math.round(isUlt ? 185 : 95 + lv * 8) };
       case 'punch':      return { dmg: Math.round(isUlt ? 54 : 9 + lv * 3.8), cd: isUlt ? 0.44 : Math.max(0.52, 0.96 - lv * 0.045), cnt: isUlt ? 4 : 1 };
       case 'yarn':       return { dmg: Math.round(isUlt ? 42 : 8 + lv * 3.2), cd: isUlt ? 0.85 : Math.max(0.95, 1.65 - lv * 0.06), cnt: isUlt ? 4 : (1 + Math.floor((lv - 1) / 3)) };
       case 'catnip':     return { dmg: Math.round(isUlt ? 24 : 4 + lv * 2.0), cd: isUlt ? 0.36 : 0.50, rad: Math.round(isUlt ? 170 : 72 + lv * 9) };
@@ -5031,6 +5328,7 @@
     SPRITES.chubby1 = createSpriteCanvas(cm1, def.pal, 4);
     SPRITES.chubby2 = createSpriteCanvas(cm2, def.pal, 4);
     SPRITES.catBig = createSpriteCanvas(m1, def.pal, 8);
+    if (typeof applyCharacterSkillTheme === 'function') applyCharacterSkillTheme();
     const tc = document.getElementById('titleCatCanvas');
     if (tc) {
       const tg = tc.getContext('2d');
@@ -5175,10 +5473,119 @@
       desc: '전방 부채꼴 범위로 음파 브레스를 뿜어 적을 밀쳐내고 타격합니다.',
       ultDesc: '★궁극: 적을 날려버리는 360도 절대 군주 사자후!',
       color: '#ef4444'
+    }    ,
+    {
+      id: 'dog_frisbee', dogOnly: true,
+      name: '원반 부메랑',
+      ultName: '태양 원반 폭풍',
+      icon: 'dog_frisbee',
+      desc: '유찹츄 전용: 고속 회전 원반을 던져 적을 관통하고 되돌아옵니다.',
+      ultDesc: '★궁극: 5개의 태양 원반이 사방으로 연쇄 비행!',
+      color: '#38bdf8'
+    },
+    {
+      id: 'dog_bone_rain', dogOnly: true,
+      name: '황금 뼈다귀 비',
+      ultName: '메테오 뼈다귀 폭격',
+      icon: 'dog_bone_rain',
+      desc: '유찹츄 전용: 적 머리 위로 묵직한 황금 뼈다귀를 떨어뜨려 범위 폭발!',
+      ultDesc: '★궁극: 거대 황금 뼈다귀 3연쇄 메테오 폭격!',
+      color: '#fde047'
+    },
+    {
+      id: 'dog_zoomies', dogOnly: true,
+      name: '우다다 충격파',
+      ultName: '초음속 골든 우다다',
+      icon: 'dog_zoomies',
+      desc: '유찹츄 전용: 신난 리트리버의 질주 에너지가 주변 적을 밀쳐내고 타격합니다.',
+      ultDesc: '★궁극: 전장을 뒤흔드는 초음속 골든 우다다 충격파!',
+      color: '#fb923c'
+    }    ,
+    {
+      id: 'dog_bite', dogOnly: true,
+      name: '찹츄 물어뜯기',
+      ultName: '천지개벽 황금 이빨',
+      icon: 'dog_bite',
+      desc: '유찹츄 전용: 가장 가까운 적을 덥석 물어뜯으며 체력을 회복(흡혈)합니다.',
+      ultDesc: '★궁극: 4방향 거대 황금 이빨 난무 + 대량 체력 흡수!',
+      color: '#f59e0b'
+    },
+    {
+      id: 'dog_tail_whip', dogOnly: true,
+      name: '꼬리 헬리콥터',
+      ultName: '태풍 꼬리 회오리',
+      icon: 'dog_tail',
+      desc: '유찹츄 전용: 꼬리가 주변을 빙글빙글 회전하며 적을 연속 타격하고 밀쳐냅니다.',
+      ultDesc: '★궁극: 4개의 초고속 황금 꼬리 날개가 주변을 돌며 적을 튕겨냄!',
+      color: '#fbbf24'
+    },
+    {
+      id: 'dog_dig_quake', dogOnly: true,
+      name: '땅파기 지진',
+      ultName: '대지 붕괴 폭풍',
+      icon: 'dog_dig',
+      desc: '유찹츄 전용: 앞발로 땅을 파 전방에 흙먼지 충격파 지진을 일으킵니다.',
+      ultDesc: '★궁극: 전방 3연쇄 거대 대지 붕괴 충격파!',
+      color: '#d97706'
+    },
+    {
+      id: 'dog_tennis_cannon', dogOnly: true,
+      name: '테니스공 폭격',
+      ultName: '무한 랠리 테니스',
+      icon: 'dog_tennis',
+      desc: '유찹츄 전용: 적과 벽에 튕길수록 속도가 빨라지는 테니스공을 발사합니다.',
+      ultDesc: '★궁극: 5개의 초고속 무지개 테니스공 무한 랠리!',
+      color: '#a3e635'
+    },
+    {
+      id: 'dog_bone_gatling', dogOnly: true,
+      name: '뼈다귀 기관총',
+      ultName: '황금 뼈다귀 탄막',
+      icon: 'dog_bone_rain',
+      desc: '유찹츄 전용: 가까운 적에게 뼈다귀를 부채꼴로 연속 사격합니다.',
+      ultDesc: '★궁극: 7발 부채꼴 관통 황금 뼈다귀 일제 사격!',
+      color: '#fef08a'
+    },
+    {
+      id: 'dog_mud_splash', dogOnly: true,
+      name: '물털기 폭풍',
+      ultName: '워터파크 쓰나미',
+      icon: 'dog_whirl',
+      desc: '유찹츄 전용: 몸을 부르르 털어 사방 360도로 물방울 탄막을 흩뿌립니다.',
+      ultDesc: '★궁극: 12방향 회전 관통 워터파크 쓰나미!',
+      color: '#38bdf8'
+    },
+    {
+      id: 'dog_sniff_mark', dogOnly: true,
+      name: '영역 표시 장판',
+      ultName: '황제 골든 영역',
+      icon: 'dog_zone',
+      desc: '유찹츄 전용: 발밑에 황금 영역 장판을 깔아 적을 태우고 지킵니다.',
+      ultDesc: '★궁극: 초대형 3연쇄 황제 골든 영역 폭발!',
+      color: '#fde047'
+    },
+    {
+      id: 'dog_howl_buff', dogOnly: true,
+      name: '달빛 하울링',
+      ultName: '전설의 알파 하울링',
+      icon: 'dog_howl',
+      desc: '유찹츄 전용: 화면 전체에 초음파 하울링을 울려 적을 타격하고 체력을 회복합니다.',
+      ultDesc: '★궁극: 전장 초토화 알파 하울링 + 체력 대량 회복!',
+      color: '#7dd3fc'
+    },
+    {
+      id: 'dog_fetch_meteor', dogOnly: true,
+      name: '황금 공 물어오기',
+      ultName: '우주 테니스공 궤도',
+      icon: 'dog_fetch',
+      desc: '유찹츄 전용: 가장 강한 적을 추적해 부딪혀 터지는 거대 황금 공을 던집니다.',
+      ultDesc: '★궁극: 보스/정예를 집요하게 추적하는 3개의 거대 황금 공!',
+      color: '#fb923c'
     }
   ];
 
   const SUPER_ULTIMATES = [
+    // === 고양이 컨셉 초궁극 스킬 6종 ===
     {
       id: 'super_bigbang',
       name: '우주 고양이 빅뱅',
@@ -5196,6 +5603,61 @@
       name: '차원 붕괴 뚱냥 메테오',
       icon: 'unique_crown',
       desc: '⚡초궁극: 6방향 황금 발톱 폭풍 + 거대 실타래 난사!'
+    },
+    {
+      id: 'super_catnip_nova',
+      name: '무한 캣닢 초신성',
+      icon: 'catnip',
+      desc: '⚡초궁극: 초대형 에메랄드 초신성 폭발 + 10방향 황금 생선검 폭풍!'
+    },
+    {
+      id: 'super_laser_symphony',
+      name: '오메가 레이저 교향곡',
+      icon: 'laser',
+      desc: '⚡초궁극: 8방향 황금 관통 레이저 + 6연쇄 츄르 천둥 낙뢰!'
+    },
+    {
+      id: 'super_nine_lives',
+      name: '아홉 목숨 절대 영혼',
+      icon: 'punch',
+      desc: '⚡초궁극: 8방향 천지개벽 냥발톱 + 우주 별빛 탄막 10연발!'
+    },
+    // === 유찹츄 전용 강아지 컨셉 초궁극 스킬 6종 ===
+    {
+      id: 'dog_super_bigbang', dogOnly: true,
+      name: '우주 리트리버 빅뱅',
+      icon: 'dog_zoomies',
+      desc: '⚡초궁극(유찹츄): 초대형 황금 은하 충격파 + 유도 별빛 탄막 8연발!'
+    },
+    {
+      id: 'dog_super_empire', dogOnly: true,
+      name: '멍제국 골든 천벌',
+      icon: 'dog_bone_rain',
+      desc: '⚡초궁극(유찹츄): 특대 황금 뼈다귀 메테오 4연타 + 오메가 골든 빔 5연발!'
+    },
+    {
+      id: 'dog_super_meteor', dogOnly: true,
+      name: '차원 붕괴 찹츄 메테오',
+      icon: 'punch',
+      desc: '⚡초궁극(유찹츄): 6방향 황금 왕발톱 폭풍 + 거대 무지개 테니스공 8연발!'
+    },
+    {
+      id: 'dog_super_frisbee_storm', dogOnly: true,
+      name: '태양 원반 은하 폭풍',
+      icon: 'dog_frisbee',
+      desc: '⚡초궁극(유찹츄): 8방향 초고속 관통 태양 원반 + 황금 광풍 충격파!'
+    },
+    {
+      id: 'dog_super_zoomies_overdrive', dogOnly: true,
+      name: '초음속 골든 우다다',
+      icon: 'dog_zoomies',
+      desc: '⚡초궁극(유찹츄): 360도 황금 우다다 충격파 + 6연쇄 천둥 간식 낙뢰!'
+    },
+    {
+      id: 'dog_super_howl', dogOnly: true,
+      name: '전설의 리트리버 하울링',
+      icon: 'meow_shout',
+      desc: '⚡초궁극(유찹츄): 8방향 초장거리 멍사자후 + 8연발 황금 비스킷 폭탄!'
     }
   ];
 
@@ -5355,7 +5817,8 @@
 
   function makeInitialSkills() {
     const obj = {};
-    SKILLS.forEach(s => { obj[s.id] = s.id === 'punch' ? 1 : 0; });
+    const startId = isDogCharActive() ? 'dog_bite' : 'punch';
+    SKILLS.forEach(s => { obj[s.id] = s.id === startId ? 1 : 0; });
     return obj;
   }
 
@@ -5617,6 +6080,18 @@
     feather: '🪶 깃털 낚시대',
     paw: '🐾 젤리 발도장',
     roar: '😾 하악질 충격파',
+    dog_frisbee: '🥏 원반 부메랑',
+    dog_bone_rain: '🦴 황금 뼈다귀 비',
+    dog_zoomies: '💨 우다다 충격파',
+    dog_bite: '🦷 찹츄 물어뜯기',
+    dog_tail_whip: '🐕 꼬리 헬리콥터',
+    dog_dig_quake: '🕳️ 땅파기 지진',
+    dog_tennis_cannon: '🎾 테니스공 폭격',
+    dog_bone_gatling: '🦴 뼈다귀 기관총',
+    dog_mud_splash: '💦 물털기 폭풍',
+    dog_sniff_mark: '💛 영역 표시 장판',
+    dog_howl_buff: '🌕 달빛 하울링',
+    dog_fetch_meteor: '☄️ 황금 공 물어오기',
     cosmic: '🌌 초궁극 스킬',
     other: '✨ 기타 공격'
   };
@@ -5649,6 +6124,7 @@
   }
 
   loadMeta();
+  __metaReady = true;
   applyCatCharacterSprites(META_DATA.selectedCat);
 
   function computePlayerStats() {
@@ -6456,7 +6932,10 @@
   function getUpgradeableSkills() {
     const ownedCount = getOwnedSkillCount();
     const canLearnNew = ownedCount < MAX_OWNED_SKILLS;
+    const _curCat = CAT_CHARACTERS.find(c => c.id === META_DATA.selectedCat);
+    const _isDog = !!(_curCat && _curCat.isDog);
     return SKILLS.filter(s => {
+      if (_isDog ? !s.dogOnly : !!s.dogOnly) return false;
       if (state.player.fusedSkills[s.id]) return false;
       const lv = state.player.skills[s.id] || 0;
       if (lv >= MAX_SKILL_LV) return false;
@@ -7153,7 +7632,10 @@
       const u2 = activeUlts[1];
       state.player.fusedSkills[u1.id] = true;
       state.player.fusedSkills[u2.id] = true;
-      const suDef = SUPER_ULTIMATES[state.player.superUltimates.length % SUPER_ULTIMATES.length];
+      const _fCat = CAT_CHARACTERS.find(c => c.id === META_DATA.selectedCat);
+      const _fDog = !!(_fCat && _fCat.isDog);
+      const suPool = SUPER_ULTIMATES.filter(su => _fDog ? !!su.dogOnly : !su.dogOnly);
+      const suDef = suPool[state.player.superUltimates.length % suPool.length];
       recordCodex('superUlts', suDef.id);
       state.player.superUltimates.push({
         id: suDef.id,
@@ -7547,7 +8029,7 @@
     state.inMobileShop = false;
     state.stage = 1;
     state.gold = 100 + ((META_DATA.upgrades && META_DATA.upgrades.startGold) || 0) * 40;
-    recordCodex('skills', 'punch');
+    recordCodex('skills', isDogCharActive() ? 'dog_bite' : 'punch');
     state.totalKills = 0;
     state.equipped = [];
     state.inventory = [];
@@ -8190,7 +8672,7 @@
         angles.forEach(ang => {
           const cx = p.x + Math.cos(ang) * (reach * 0.52);
           const cy = p.y + Math.sin(ang) * (reach * 0.52);
-          state.slashes.push({ x: cx, y: cy, angle: ang, radius: reach * 0.68, life: 0.2, maxLife: 0.2, isUlt });
+          state.slashes.push({ x: cx, y: cy, angle: ang, radius: reach, hitR: reach * 0.72, life: 0.24, maxLife: 0.24, isUlt });
           for (let i = state.enemies.length - 1; i >= 0; i--) {
             const e = state.enemies[i];
             if (Math.hypot(e.x - cx, e.y - cy) <= reach * 0.72 + e.radius) {
@@ -8584,6 +9066,324 @@
       }
     }
 
+
+    // 16. Dog Exclusive: Frisbee Boomerang (🥏 원반 부메랑)
+    if (sk.dog_frisbee > 0 && !fused.dog_frisbee) {
+      const isUlt = sk.dog_frisbee >= MAX_SKILL_LV;
+      p.cooldowns.dog_frisbee = (p.cooldowns.dog_frisbee || 0) - dt * st.atkSpd;
+      if (p.cooldowns.dog_frisbee <= 0) {
+        p.cooldowns.dog_frisbee = isUlt ? 0.85 : Math.max(0.95, 1.65 - sk.dog_frisbee * 0.06);
+        const cnt = isUlt ? 5 : (1 + Math.floor(sk.dog_frisbee / 3));
+        const dmg = isUlt ? 50 : (10 + sk.dog_frisbee * 3.6);
+        const targets = findNearestEnemies(cnt);
+        SFX.skFishbone();
+        for (let i = 0; i < cnt; i++) {
+          const t = targets[i % Math.max(1, targets.length)];
+          const a = t ? Math.atan2(t.y - p.y, t.x - p.x) + (i > 0 && targets.length <= 1 ? i * 0.45 : 0) : (Math.PI * 2 / cnt) * i;
+          state.projectiles.push({
+            kind: 'fishbone',
+            x: p.x, y: p.y,
+            vx: Math.cos(a) * 390, vy: Math.sin(a) * 390,
+            speed: 390, dmg,
+            radius: isUlt ? 16 : 12,
+            pierce: 99,
+            age: 0, rot: 0, returning: false,
+            life: isUlt ? 1.85 : 1.5,
+            maxLife: isUlt ? 1.85 : 1.5,
+            boomerang: true,
+            isUlt,
+            color: isUlt ? '#fde047' : '#38bdf8',
+            dmgKey: 'dog_frisbee',
+            hitSet: new Set()
+          });
+        }
+      }
+    }
+
+    // 17. Dog Exclusive: Golden Bone Rain (🦴 황금 뼈다귀 비)
+    if (sk.dog_bone_rain > 0 && !fused.dog_bone_rain) {
+      const isUlt = sk.dog_bone_rain >= MAX_SKILL_LV;
+      p.cooldowns.dog_bone_rain = (p.cooldowns.dog_bone_rain || 0) - dt * st.atkSpd;
+      if (p.cooldowns.dog_bone_rain <= 0) {
+        p.cooldowns.dog_bone_rain = isUlt ? 1.10 : Math.max(1.20, 2.15 - sk.dog_bone_rain * 0.08);
+        const drops = isUlt ? 3 : 1;
+        const dmg = isUlt ? 72 : (14 + sk.dog_bone_rain * 5.0);
+        const rad = isUlt ? 105 : (54 + sk.dog_bone_rain * 4.5);
+        const targets = findNearestEnemies(drops);
+        for (let i = 0; i < drops; i++) {
+          const t = targets[i] || { x: p.x + randRange(-140, 140), y: p.y + randRange(-120, 120) };
+          state.tunaDrops.push({
+            x: t.x, y: t.y,
+            z: 190 + i * 55,
+            dmg, radius: rad,
+            isUlt,
+            exploded: false, explodeTimer: 0,
+            dmgKey: 'dog_bone_rain'
+          });
+        }
+      }
+    }
+
+    // 18. Dog Exclusive: Zoomies Shockwave (💨 우다다 충격파)
+    if (sk.dog_zoomies > 0 && !fused.dog_zoomies) {
+      const isUlt = sk.dog_zoomies >= MAX_SKILL_LV;
+      p.cooldowns.dog_zoomies = (p.cooldowns.dog_zoomies || 0) - dt * st.atkSpd;
+      if (p.cooldowns.dog_zoomies <= 0) {
+        p.cooldowns.dog_zoomies = isUlt ? 1.25 : Math.max(1.35, 2.25 - sk.dog_zoomies * 0.08);
+        const dmg = isUlt ? 56 : (11 + sk.dog_zoomies * 4.0);
+        const rad = isUlt ? 185 : (95 + sk.dog_zoomies * 8);
+        SFX.skBell();
+        state.superWaves.push({ x: p.x, y: p.y, radius: 18, maxRadius: rad, life: 0.36, maxLife: 0.36, color: isUlt ? '#fde047' : '#fb923c', vfxType: 'zoomies', isUlt });
+        for (let i = state.enemies.length - 1; i >= 0; i--) {
+          const e = state.enemies[i];
+          const d = Math.hypot(e.x - p.x, e.y - p.y);
+          if (d <= rad + e.radius) {
+            if (!e.isBoss) {
+              const ka = Math.atan2(e.y - p.y, e.x - p.x);
+              e.x += Math.cos(ka) * (isUlt ? 42 : 24);
+              e.y += Math.sin(ka) * (isUlt ? 42 : 24);
+            }
+            if (damageEnemy(e, dmg, st, 'dog_zoomies')) state.enemies.splice(i, 1);
+          }
+        }
+      }
+    }
+
+
+    // 19. Dog Exclusive: Chomp Bite (🦷 찹츄 물어뜯기 — 흡혈!)
+    if (sk.dog_bite > 0 && !fused.dog_bite) {
+      const isUlt = sk.dog_bite >= MAX_SKILL_LV;
+      p.cooldowns.dog_bite = (p.cooldowns.dog_bite || 0) - dt * st.atkSpd;
+      if (p.cooldowns.dog_bite <= 0) {
+        p.cooldowns.dog_bite = isUlt ? 0.48 : Math.max(0.55, 0.98 - sk.dog_bite * 0.045);
+        const cnt = isUlt ? 4 : 1;
+        const dmg = isUlt ? 58 : (11 + sk.dog_bite * 4.0);
+        const reach = isUlt ? 128 : (72 + sk.dog_bite * 5);
+        const targets = findNearestEnemies(cnt);
+        SFX.skPunch();
+        let bitCount = 0;
+        for (let k = 0; k < cnt; k++) {
+          const t = targets[k % Math.max(1, targets.length)];
+          const baseDir = p.facing > 0 ? 0 : Math.PI;
+          const ang = t ? Math.atan2(t.y - p.y, t.x - p.x) + (isUlt ? k * 0.35 : 0) : baseDir + (Math.PI * 2 * k) / cnt;
+          const hitR = reach * 0.76;
+          const cx = p.x + Math.cos(ang) * (reach * 0.45);
+          const cy = p.y + Math.sin(ang) * (reach * 0.45);
+          state.slashes.push({ x: cx, y: cy, angle: ang, radius: reach, hitR, isBite: true, life: 0.28, maxLife: 0.28, isUlt });
+          for (let i = state.enemies.length - 1; i >= 0; i--) {
+            const e = state.enemies[i];
+            if (Math.hypot(e.x - cx, e.y - cy) <= hitR + e.radius) {
+              bitCount++;
+              if (damageEnemy(e, dmg, st, 'dog_bite')) state.enemies.splice(i, 1);
+            }
+          }
+        }
+        if (bitCount > 0) p.hp = Math.min(p.maxHp, p.hp + (isUlt ? 5 : 2));
+      }
+    }
+
+    // 20. Dog Exclusive: Tail Helicopter (🐕 꼬리 헬리콥터 — 유찹츄 주변 회전 타격 + 넉백!)
+    if (sk.dog_tail_whip > 0 && !fused.dog_tail_whip) {
+      const isUlt = sk.dog_tail_whip >= MAX_SKILL_LV;
+      state.tailAngle = (state.tailAngle || 0) + dt * (isUlt ? 6.8 : (3.8 + sk.dog_tail_whip * 0.25)) * st.atkSpd;
+      const count = isUlt ? 4 : (sk.dog_tail_whip >= 6 ? 3 : 2);
+      const orbitR = isUlt ? 115 : (66 + sk.dog_tail_whip * 4.5);
+      const hitRad = isUlt ? 30 : 24;
+      const dmg = isUlt ? 34 : (7 + sk.dog_tail_whip * 2.6);
+      const hitCd = (isUlt ? 0.18 : 0.28) / Math.max(0.5, st.atkSpd);
+      let tailHit = false;
+      for (let i = state.enemies.length - 1; i >= 0; i--) {
+        const e = state.enemies[i];
+        if (e._tailCd > 0) {
+          e._tailCd -= dt;
+          continue;
+        }
+        let touched = false;
+        for (let k = 0; k < count; k++) {
+          const ang = state.tailAngle + (Math.PI * 2 * k) / count;
+          const ox = p.x + Math.cos(ang) * orbitR;
+          const oy = p.y + Math.sin(ang) * orbitR;
+          if (Math.hypot(e.x - ox, e.y - oy) <= hitRad + e.radius) {
+            touched = true;
+            break;
+          }
+        }
+        if (touched) {
+          e._tailCd = hitCd;
+          tailHit = true;
+          if (!e.isBoss) {
+            const ka = Math.atan2(e.y - p.y, e.x - p.x);
+            e.x += Math.cos(ka) * (isUlt ? 34 : 22);
+            e.y += Math.sin(ka) * (isUlt ? 34 : 22);
+          }
+          if (damageEnemy(e, dmg, st, 'dog_tail_whip')) state.enemies.splice(i, 1);
+        }
+      }
+      if (tailHit) SFX.skScratch();
+    }
+
+    // 21. Dog Exclusive: Dig Earthquake (🕳️ 땅파기 지진 — 전방 충격파)
+    if (sk.dog_dig_quake > 0 && !fused.dog_dig_quake) {
+      const isUlt = sk.dog_dig_quake >= MAX_SKILL_LV;
+      p.cooldowns.dog_dig_quake = (p.cooldowns.dog_dig_quake || 0) - dt * st.atkSpd;
+      if (p.cooldowns.dog_dig_quake <= 0) {
+        p.cooldowns.dog_dig_quake = isUlt ? 1.05 : Math.max(1.15, 2.00 - sk.dog_dig_quake * 0.07);
+        const cnt = isUlt ? 3 : 1;
+        const rad = isUlt ? 110 : (62 + sk.dog_dig_quake * 5);
+        const dmg = isUlt ? 64 : (12 + sk.dog_dig_quake * 4.4);
+        const nearestDig = findNearestEnemies(1)[0];
+        const baseA = nearestDig
+          ? Math.atan2(nearestDig.y - p.y, nearestDig.x - p.x)
+          : ((Math.hypot(p.vx || 0, p.vy || 0) > 10) ? Math.atan2(p.vy, p.vx) : (p.facing > 0 ? 0 : Math.PI));
+        const firstDist = nearestDig ? Math.min(130, Math.max(42, Math.hypot(nearestDig.x - p.x, nearestDig.y - p.y))) : 68;
+        SFX.skTuna();
+        for (let k = 0; k < cnt; k++) {
+          const dist = firstDist + k * 72;
+          const qx = p.x + Math.cos(baseA) * dist;
+          const qy = p.y + Math.sin(baseA) * dist;
+          state.superWaves.push({ x: qx, y: qy, radius: 14, maxRadius: rad, life: 0.42, maxLife: 0.42, color: '#d97706', vfxType: 'quake', isUlt });
+          for (let i = state.enemies.length - 1; i >= 0; i--) {
+            const e = state.enemies[i];
+            if (Math.hypot(e.x - qx, e.y - qy) <= rad + e.radius) {
+              if (damageEnemy(e, dmg, st, 'dog_dig_quake')) state.enemies.splice(i, 1);
+            }
+          }
+        }
+      }
+    }
+
+    // 22. Dog Exclusive: Tennis Rally Cannon (🎾 테니스공 폭격)
+    if (sk.dog_tennis_cannon > 0 && !fused.dog_tennis_cannon) {
+      const isUlt = sk.dog_tennis_cannon >= MAX_SKILL_LV;
+      p.cooldowns.dog_tennis_cannon = (p.cooldowns.dog_tennis_cannon || 0) - dt * st.atkSpd;
+      if (p.cooldowns.dog_tennis_cannon <= 0) {
+        p.cooldowns.dog_tennis_cannon = isUlt ? 0.80 : Math.max(0.90, 1.55 - sk.dog_tennis_cannon * 0.06);
+        const cnt = isUlt ? 5 : (1 + Math.floor((sk.dog_tennis_cannon - 1) / 3));
+        const dmg = isUlt ? 46 : (9 + sk.dog_tennis_cannon * 3.4);
+        const targets = findNearestEnemies(cnt);
+        SFX.skYarn();
+        for (let k = 0; k < cnt; k++) {
+          const t = targets[k % Math.max(1, targets.length)];
+          const a = t ? Math.atan2(t.y - p.y, t.x - p.x) + k * 0.25 : (Math.PI * 2 * k) / cnt;
+          state.projectiles.push({
+            kind: 'yarn', x: p.x, y: p.y,
+            vx: Math.cos(a) * 380, vy: Math.sin(a) * 380,
+            radius: isUlt ? 14 : 11, dmg,
+            bounces: isUlt ? 8 : (3 + Math.floor(sk.dog_tennis_cannon / 3)),
+            life: isUlt ? 3.0 : 2.2, isUlt, dmgKey: 'dog_tennis_cannon', hitSet: new Set()
+          });
+        }
+      }
+    }
+
+    // 23. Dog Exclusive: Bone Gatling (🦴 뼈다귀 기관총)
+    if (sk.dog_bone_gatling > 0 && !fused.dog_bone_gatling) {
+      const isUlt = sk.dog_bone_gatling >= MAX_SKILL_LV;
+      p.cooldowns.dog_bone_gatling = (p.cooldowns.dog_bone_gatling || 0) - dt * st.atkSpd;
+      if (p.cooldowns.dog_bone_gatling <= 0) {
+        p.cooldowns.dog_bone_gatling = isUlt ? 0.65 : Math.max(0.75, 1.35 - sk.dog_bone_gatling * 0.055);
+        const cnt = isUlt ? 7 : (2 + Math.floor(sk.dog_bone_gatling / 2));
+        const dmg = isUlt ? 32 : (6 + sk.dog_bone_gatling * 2.4);
+        const t = findNearestEnemies(1)[0];
+        const baseA = t ? Math.atan2(t.y - p.y, t.x - p.x) : (p.facing > 0 ? 0 : Math.PI);
+        SFX.skMilk();
+        for (let k = 0; k < cnt; k++) {
+          const a = baseA + (k - (cnt - 1) / 2) * 0.14;
+          state.projectiles.push({
+            kind: 'fishbone', x: p.x, y: p.y,
+            vx: Math.cos(a) * 470, vy: Math.sin(a) * 470,
+            speed: 470, dmg, radius: isUlt ? 13 : 10,
+            age: 0, rot: 0, returning: false, boomerang: false,
+            pierce: isUlt ? 4 : 1, life: 1.15, maxLife: 1.15,
+            isUlt, dmgKey: 'dog_bone_gatling', hitSet: new Set()
+          });
+        }
+      }
+    }
+
+    // 24. Dog Exclusive: Wet-Dog Water Splash (💦 물털기 폭풍)
+    if (sk.dog_mud_splash > 0 && !fused.dog_mud_splash) {
+      const isUlt = sk.dog_mud_splash >= MAX_SKILL_LV;
+      p.cooldowns.dog_mud_splash = (p.cooldowns.dog_mud_splash || 0) - dt * st.atkSpd;
+      if (p.cooldowns.dog_mud_splash <= 0) {
+        p.cooldowns.dog_mud_splash = isUlt ? 0.90 : Math.max(1.00, 1.70 - sk.dog_mud_splash * 0.06);
+        const cnt = isUlt ? 12 : (4 + Math.floor(sk.dog_mud_splash / 2));
+        const dmg = isUlt ? 40 : (8 + sk.dog_mud_splash * 3.0);
+        SFX.skMilk();
+        const off = performance.now() * 0.002;
+        for (let k = 0; k < cnt; k++) {
+          const a = off + (Math.PI * 2 * k) / cnt;
+          state.projectiles.push({
+            kind: 'milk', x: p.x, y: p.y,
+            vx: Math.cos(a) * 350, vy: Math.sin(a) * 350,
+            radius: isUlt ? 9 : 7, dmg,
+            pierce: isUlt ? 3 : 1, life: 1.0, isUlt, dmgKey: 'dog_mud_splash', hitSet: new Set()
+          });
+        }
+      }
+    }
+
+    // 25. Dog Exclusive: Golden Territory Zone (💛 영역 표시 장판)
+    if (sk.dog_sniff_mark > 0 && !fused.dog_sniff_mark) {
+      const isUlt = sk.dog_sniff_mark >= MAX_SKILL_LV;
+      p.cooldowns.dog_sniff_mark = (p.cooldowns.dog_sniff_mark || 0) - dt * st.atkSpd;
+      if (p.cooldowns.dog_sniff_mark <= 0) {
+        p.cooldowns.dog_sniff_mark = isUlt ? 1.15 : Math.max(1.30, 2.20 - sk.dog_sniff_mark * 0.08);
+        const rad = isUlt ? 130 : (68 + sk.dog_sniff_mark * 6);
+        const dmg = isUlt ? 34 : (6 + sk.dog_sniff_mark * 2.6);
+        state.stamps.push({ x: p.x, y: p.y, radius: rad, dmg, tick: 0.42, life: isUlt ? 3.5 : 2.6, maxLife: isUlt ? 3.5 : 2.6, dmgKey: 'dog_sniff_mark' });
+        for (let i = state.enemies.length - 1; i >= 0; i--) {
+          const e = state.enemies[i];
+          if (Math.hypot(e.x - p.x, e.y - p.y) <= rad + e.radius) {
+            if (damageEnemy(e, dmg, st, 'dog_sniff_mark')) state.enemies.splice(i, 1);
+          }
+        }
+      }
+    }
+
+    // 26. Dog Exclusive: Moonlight Howl (🌕 달빛 하울링 — 전체 화면 음파 + 힐)
+    if (sk.dog_howl_buff > 0 && !fused.dog_howl_buff) {
+      const isUlt = sk.dog_howl_buff >= MAX_SKILL_LV;
+      p.cooldowns.dog_howl_buff = (p.cooldowns.dog_howl_buff || 0) - dt * st.atkSpd;
+      if (p.cooldowns.dog_howl_buff <= 0) {
+        p.cooldowns.dog_howl_buff = isUlt ? 1.80 : Math.max(2.00, 3.20 - sk.dog_howl_buff * 0.10);
+        const rad = isUlt ? 290 : (170 + sk.dog_howl_buff * 10);
+        const dmg = isUlt ? 62 : (12 + sk.dog_howl_buff * 4.2);
+        SFX.skMeowShout();
+        state.superWaves.push({ x: p.x, y: p.y, radius: 22, maxRadius: rad, life: 0.50, maxLife: 0.50, color: '#7dd3fc', vfxType: 'howl', isUlt });
+        p.hp = Math.min(p.maxHp, p.hp + (isUlt ? 8 : 3));
+        for (let i = state.enemies.length - 1; i >= 0; i--) {
+          const e = state.enemies[i];
+          if (Math.hypot(e.x - p.x, e.y - p.y) <= rad + e.radius) {
+            if (damageEnemy(e, dmg, st, 'dog_howl_buff')) state.enemies.splice(i, 1);
+          }
+        }
+      }
+    }
+
+    // 27. Dog Exclusive: Golden Fetch Ball (☄️ 황금 공 물어오기 — 보스/정예 우선 추적 거대 공)
+    if (sk.dog_fetch_meteor > 0 && !fused.dog_fetch_meteor) {
+      const isUlt = sk.dog_fetch_meteor >= MAX_SKILL_LV;
+      p.cooldowns.dog_fetch_meteor = (p.cooldowns.dog_fetch_meteor || 0) - dt * st.atkSpd;
+      if (p.cooldowns.dog_fetch_meteor <= 0) {
+        p.cooldowns.dog_fetch_meteor = isUlt ? 1.25 : Math.max(1.40, 2.35 - sk.dog_fetch_meteor * 0.08);
+        const cnt = isUlt ? 3 : 1;
+        const dmg = isUlt ? 74 : (15 + sk.dog_fetch_meteor * 5.0);
+        const sorted = [...state.enemies].sort((a, b) => (b.hp || 0) - (a.hp || 0));
+        SFX.skSuperUlt();
+        for (let k = 0; k < cnt; k++) {
+          const t = sorted[k % Math.max(1, sorted.length)];
+          const a = t ? Math.atan2(t.y - p.y, t.x - p.x) : (Math.PI * 2 * k) / cnt;
+          state.projectiles.push({
+            kind: 'super_star', x: p.x, y: p.y,
+            vx: Math.cos(a) * 440, vy: Math.sin(a) * 440,
+            radius: isUlt ? 18 : 14, dmg,
+            pierce: isUlt ? 6 : 3, life: 1.65, isUlt, dmgKey: 'dog_fetch_meteor', hitSet: new Set()
+          });
+        }
+      }
+    }
+
     // 16. ⚡ 초궁극 스킬 (밸런스 조정 + 범위 제한 유지)
     p.superUltimates.forEach(su => {
       su.cooldown -= dt * st.atkSpd;
@@ -8632,6 +9432,133 @@
             vx: Math.cos(ang) * 760, vy: Math.sin(ang) * 760,
             radius: 13, dmg: 74, pierce: 8, life: 1.0, isUlt: true, hitSet: new Set()
           });
+        }
+      } else if (su.id === 'super_catnip_nova') {
+        su.cooldown = 1.70;
+        SFX.skSuperUlt();
+        const waveR = 240;
+        state.superWaves.push({ x: p.x, y: p.y, radius: 22, maxRadius: waveR, life: 0.44, maxLife: 0.44, color: '#4ade80' });
+        for (let i = state.enemies.length - 1; i >= 0; i--) {
+          const e = state.enemies[i];
+          if (Math.hypot(e.x - p.x, e.y - p.y) <= waveR + e.radius) {
+            if (damageEnemy(e, 90, st, 'cosmic')) state.enemies.splice(i, 1);
+          }
+        }
+        for (let k = 0; k < 10; k++) {
+          const ang = (Math.PI * 2 * k) / 10;
+          state.projectiles.push({
+            kind: 'fishbone', x: p.x, y: p.y,
+            vx: Math.cos(ang) * 430, vy: Math.sin(ang) * 430,
+            speed: 430, dmg: 68, radius: 15, pierce: 99,
+            life: 1.75, maxLife: 1.75, age: 0, rot: 0, returning: false, boomerang: true, isUlt: true, dmgKey: 'cosmic', hitSet: new Set()
+          });
+        }
+      } else if (su.id === 'super_laser_symphony') {
+        su.cooldown = 1.55;
+        SFX.skSuperUlt();
+        for (let k = 0; k < 8; k++) {
+          const ang = (Math.PI * 2 * k) / 8;
+          state.projectiles.push({
+            kind: 'laser', x: p.x, y: p.y,
+            vx: Math.cos(ang) * 780, vy: Math.sin(ang) * 780,
+            radius: 13, dmg: 76, pierce: 9, life: 1.0, isUlt: true, dmgKey: 'cosmic', hitSet: new Set()
+          });
+        }
+        const targets = findNearestEnemies(6);
+        targets.forEach(t => {
+          state.lightnings.push({ x1: p.x, y1: p.y - 40, x2: t.x, y2: t.y, life: 0.24, maxLife: 0.24, isUlt: true });
+          const idx = state.enemies.indexOf(t);
+          if (idx !== -1 && damageEnemy(t, 82, st, 'cosmic')) state.enemies.splice(idx, 1);
+        });
+      } else if (su.id === 'super_nine_lives' || su.id === 'dog_super_bigbang') {
+        su.cooldown = 1.65;
+        SFX.skSuperUlt();
+        const waveR = 225;
+        state.superWaves.push({ x: p.x, y: p.y, radius: 20, maxRadius: waveR, life: 0.40, maxLife: 0.40, color: su.dogOnly ? '#fbbf24' : '#f472b6' });
+        for (let k = 0; k < 8; k++) {
+          const ang = (Math.PI * 2 * k) / 8;
+          state.slashes.push({ x: p.x + Math.cos(ang) * 80, y: p.y + Math.sin(ang) * 80, angle: ang, radius: 98, life: 0.24, maxLife: 0.24, isUlt: true });
+          state.projectiles.push({
+            kind: 'super_star', x: p.x, y: p.y,
+            vx: Math.cos(ang) * 510, vy: Math.sin(ang) * 510,
+            radius: 12, dmg: 68, pierce: 4, life: 1.5, dmgKey: 'cosmic', hitSet: new Set()
+          });
+        }
+        for (let i = state.enemies.length - 1; i >= 0; i--) {
+          const e = state.enemies[i];
+          if (Math.hypot(e.x - p.x, e.y - p.y) <= waveR + e.radius) {
+            if (damageEnemy(e, 84, st, 'cosmic')) state.enemies.splice(i, 1);
+          }
+        }
+      } else if (su.id === 'dog_super_empire') {
+        su.cooldown = 1.65;
+        SFX.skSuperUlt();
+        const targets = findNearestEnemies(5);
+        for (let k = 0; k < 4; k++) {
+          const t = targets[k] || { x: p.x + randInt(-180, 180), y: p.y + randInt(-140, 140) };
+          state.tunaDrops.push({ x: t.x, y: t.y, z: 210, radius: 115, dmg: 96, isUlt: true, exploded: false, explodeTimer: 0, dmgKey: 'cosmic' });
+        }
+        for (let k = 0; k < 5; k++) {
+          const t = targets[k % Math.max(1, targets.length)];
+          const ang = t ? Math.atan2(t.y - p.y, t.x - p.x) : (Math.PI * 2 * k) / 5;
+          state.projectiles.push({
+            kind: 'laser', x: p.x, y: p.y,
+            vx: Math.cos(ang) * 760, vy: Math.sin(ang) * 760,
+            radius: 13, dmg: 76, pierce: 8, life: 1.0, isUlt: true, dmgKey: 'cosmic', hitSet: new Set()
+          });
+        }
+      } else if (su.id === 'dog_super_frisbee_storm') {
+        su.cooldown = 1.55;
+        SFX.skSuperUlt();
+        state.superWaves.push({ x: p.x, y: p.y, radius: 18, maxRadius: 210, life: 0.36, maxLife: 0.36, color: '#38bdf8' });
+        for (let k = 0; k < 8; k++) {
+          const ang = (Math.PI * 2 * k) / 8;
+          state.projectiles.push({
+            kind: 'fishbone', x: p.x, y: p.y,
+            vx: Math.cos(ang) * 440, vy: Math.sin(ang) * 440,
+            speed: 440, dmg: 72, radius: 16, pierce: 99,
+            life: 1.85, maxLife: 1.85, age: 0, rot: 0, returning: false, boomerang: true, isUlt: true, dmgKey: 'cosmic', hitSet: new Set()
+          });
+        }
+      } else if (su.id === 'dog_super_zoomies_overdrive') {
+        su.cooldown = 1.50;
+        SFX.skSuperUlt();
+        const waveR = 235;
+        state.superWaves.push({ x: p.x, y: p.y, radius: 22, maxRadius: waveR, life: 0.40, maxLife: 0.40, color: '#fb923c' });
+        for (let i = state.enemies.length - 1; i >= 0; i--) {
+          const e = state.enemies[i];
+          if (Math.hypot(e.x - p.x, e.y - p.y) <= waveR + e.radius) {
+            if (!e.isBoss) {
+              const ka = Math.atan2(e.y - p.y, e.x - p.x);
+              e.x += Math.cos(ka) * 45; e.y += Math.sin(ka) * 45;
+            }
+            if (damageEnemy(e, 88, st, 'cosmic')) state.enemies.splice(i, 1);
+          }
+        }
+        const targets = findNearestEnemies(6);
+        targets.forEach(t => {
+          state.lightnings.push({ x1: p.x, y1: p.y - 40, x2: t.x, y2: t.y, life: 0.24, maxLife: 0.24, isUlt: true });
+          const idx = state.enemies.indexOf(t);
+          if (idx !== -1 && damageEnemy(t, 76, st, 'cosmic')) state.enemies.splice(idx, 1);
+        });
+      } else if (su.id === 'dog_super_howl') {
+        su.cooldown = 1.65;
+        SFX.skSuperUlt();
+        state.superWaves.push({ x: p.x, y: p.y, radius: 20, maxRadius: 230, life: 0.38, maxLife: 0.38, color: '#fde047' });
+        for (let k = 0; k < 8; k++) {
+          const ang = (Math.PI * 2 * k) / 8;
+          state.roarCones.push({ x: p.x, y: p.y, angle: ang, range: 210, half: 0.38, life: 0.28, maxLife: 0.28, isUlt: true });
+          state.projectiles.push({
+            kind: 'super_star', x: p.x, y: p.y,
+            vx: Math.cos(ang) * 490, vy: Math.sin(ang) * 490,
+            radius: 13, dmg: 70, pierce: 4, life: 1.45, dmgKey: 'cosmic', hitSet: new Set()
+          });
+        }
+        for (let i = state.enemies.length - 1; i >= 0; i--) {
+          const e = state.enemies[i];
+          if (Math.hypot(e.x - p.x, e.y - p.y) <= 215 + e.radius) {
+            if (damageEnemy(e, 82, st, 'cosmic')) state.enemies.splice(i, 1);
+          }
         }
       } else {
         su.cooldown = 1.65;
@@ -9395,9 +10322,9 @@
       }
 
       if (pr.kind === 'fishbone') {
-        pr.age += dt;
-        pr.rot += dt * 16;
-        if (pr.age > 0.45 && !pr.returning) {
+        pr.age = (pr.age || 0) + dt;
+        pr.rot = (pr.rot || 0) + dt * 16;
+        if (pr.boomerang !== false && pr.age > 0.45 && !pr.returning) {
           pr.returning = true;
           pr.hitSet.clear();
         }
@@ -9441,13 +10368,14 @@
         if (pr.hitSet.has(e)) continue;
         if (Math.hypot(e.x - pr.x, e.y - pr.y) < e.radius + pr.radius) {
           pr.hitSet.add(e);
-          if (damageEnemy(e, pr.dmg, st, pr.kind)) state.enemies.splice(j, 1);
+          if (damageEnemy(e, pr.dmg, st, pr.dmgKey || pr.kind)) state.enemies.splice(j, 1);
 
           if (pr.kind === 'yarn') {
             pr.bounces--;
             const ang = Math.random() * Math.PI * 2;
-            pr.vx = Math.cos(ang) * 320;
-            pr.vy = Math.sin(ang) * 320;
+            const bSpd = (pr.dmgKey === 'dog_tennis_cannon') ? Math.min(680, Math.hypot(pr.vx, pr.vy) * 1.15) : 320;
+            pr.vx = Math.cos(ang) * bSpd;
+            pr.vy = Math.sin(ang) * bSpd;
             pr.hitSet.clear();
             pr.hitSet.add(e);
             SFX.yarn();
@@ -9534,7 +10462,7 @@
           const e = state.enemies[j];
           if (Math.hypot(e.x - stmp.x, e.y - stmp.y) <= stmp.radius + e.radius) {
             e.slowTimer = 0.8;
-            if (damageEnemy(e, stmp.dmg || 8, st, 'paw')) state.enemies.splice(j, 1);
+            if (damageEnemy(e, stmp.dmg || 8, st, stmp.dmgKey || 'paw')) state.enemies.splice(j, 1);
           }
         }
       }
@@ -9571,7 +10499,7 @@
           for (let j = state.enemies.length - 1; j >= 0; j--) {
             const e = state.enemies[j];
             if (Math.hypot(e.x - td.x, e.y - td.y) <= td.radius + e.radius) {
-              if (damageEnemy(e, td.dmg, st, 'tuna')) state.enemies.splice(j, 1);
+              if (damageEnemy(e, td.dmg, st, td.dmgKey || 'tuna')) state.enemies.splice(j, 1);
             }
           }
         }
@@ -9890,11 +10818,112 @@
 
     // Super-Ultimate Expanding Waves
     state.superWaves.forEach(sw => {
+      const sx = Math.floor(sw.x - camX);
+      const sy = Math.floor(sw.y - camY);
       const a = Math.max(0, sw.life / sw.maxLife);
+      const prog = 1 - a;
       ctx.save();
-      ctx.globalAlpha = a;
+      ctx.globalAlpha = Math.min(1, a * 0.95);
+
+      if (sw.vfxType === 'quake') {
+        // Cracked brown earth crater + erupting rock clods + exact shockwave rim!
+        const r = sw.maxRadius;
+        ctx.fillStyle = 'rgba(120, 53, 15, 0.34)';
+        ctx.beginPath();
+        ctx.arc(sx, sy, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sw.radius, 0, Math.PI * 2);
+        ctx.stroke();
+        // 6 radial ground fissures + flying dirt clods
+        ctx.strokeStyle = '#451a03';
+        ctx.lineWidth = 3;
+        for (let k = 0; k < 6; k++) {
+          const ang = (Math.PI * 2 * k) / 6 + 0.3;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(sx + Math.cos(ang) * r * 0.88, sy + Math.sin(ang) * r * 0.88);
+          ctx.stroke();
+          const clodR = r * (0.25 + prog * 0.55);
+          const clodY = sy + Math.sin(ang) * clodR - Math.sin(prog * Math.PI) * 26;
+          const clodX = sx + Math.cos(ang) * clodR;
+          ctx.fillStyle = k % 2 === 0 ? '#92400e' : '#f59e0b';
+          ctx.fillRect(Math.floor(clodX - 4), Math.floor(clodY - 4), 8, 8);
+        }
+        ctx.restore();
+        return;
+      }
+
+      if (sw.vfxType === 'tail') {
+        // Spinning 360-degree golden tail wind-blades!
+        const rot0 = prog * Math.PI * 5;
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.16)';
+        ctx.beginPath();
+        ctx.arc(sx, sy, sw.maxRadius, 0, Math.PI * 2);
+        ctx.fill();
+        for (let k = 0; k < 4; k++) {
+          const a0 = rot0 + (Math.PI / 2) * k;
+          ctx.strokeStyle = k % 2 === 0 ? '#fde047' : '#ffffff';
+          ctx.lineWidth = sw.isUlt ? 6 : 4;
+          ctx.beginPath();
+          ctx.arc(sx, sy, sw.radius * 0.85, a0, a0 + 0.95);
+          ctx.stroke();
+        }
+        ctx.restore();
+        return;
+      }
+
+      if (sw.vfxType === 'zoomies') {
+        // Supersonic golden/cyan radial speed lines + dust burst!
+        ctx.strokeStyle = sw.isUlt ? '#fde047' : '#fb923c';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sw.radius, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let k = 0; k < 10; k++) {
+          const ang = (Math.PI * 2 * k) / 10 + prog * 0.6;
+          const r1 = sw.radius * 0.45;
+          const r2 = sw.radius * 1.02;
+          ctx.strokeStyle = k % 2 === 0 ? '#38bdf8' : '#fef08a';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(sx + Math.cos(ang) * r1, sy + Math.sin(ang) * r1);
+          ctx.lineTo(sx + Math.cos(ang) * r2, sy + Math.sin(ang) * r2);
+          ctx.stroke();
+        }
+        ctx.restore();
+        return;
+      }
+
+      if (sw.vfxType === 'howl') {
+        // Moonlight Howl: double icy-blue sonic rings + glowing crescent moon above caster!
+        ctx.strokeStyle = '#7dd3fc';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sw.radius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sw.radius * 0.7, 0, Math.PI * 2);
+        ctx.stroke();
+        // Crescent moon emblem above player
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.arc(sx, sy - 46, 13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(sx + 5, sy - 48, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        return;
+      }
+
       ctx.beginPath();
-      ctx.arc(sw.x - camX, sw.y - camY, sw.radius, 0, Math.PI * 2);
+      ctx.arc(sx, sy, sw.radius, 0, Math.PI * 2);
       ctx.strokeStyle = sw.color || '#e879f9';
       ctx.lineWidth = 8;
       ctx.stroke();
@@ -9947,14 +10976,15 @@
         ctx.strokeStyle = 'rgba(250, 204, 21, 0.7)';
         ctx.lineWidth = 2;
         ctx.stroke();
-        ctx.drawImage(SPRITES.icons.tuna, sx - 18, sy - td.z - 18, 36, 36);
+        const _dropSp = isDogCharActive() ? SPRITES.icons.dog_bone_rain : SPRITES.icons.tuna;
+        ctx.drawImage(_dropSp, sx - 18, sy - td.z - 18, 36, 36);
       } else {
         const alpha = td.explodeTimer / 0.28;
-        ctx.fillStyle = `rgba(250, 204, 21, ${alpha * 0.45})`;
+        ctx.fillStyle = isDogCharActive() ? `rgba(56, 189, 248, ${alpha * 0.38})` : `rgba(250, 204, 21, ${alpha * 0.45})`;
         ctx.beginPath();
         ctx.arc(sx, sy, td.radius, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
+        ctx.strokeStyle = isDogCharActive() ? `rgba(253, 224, 71, ${alpha})` : `rgba(255, 255, 255, ${alpha})`;
         ctx.lineWidth = 3;
         ctx.stroke();
       }
@@ -10154,11 +11184,11 @@
       const a = Math.max(0, stmp.life / stmp.maxLife);
       ctx.save();
       ctx.globalAlpha = a * 0.7;
-      ctx.fillStyle = '#fb7185';
+      ctx.fillStyle = isDogCharActive() ? '#f59e0b' : '#fb7185';
       ctx.beginPath();
       ctx.arc(sx, sy, stmp.radius, 0, Math.PI * 2);
       ctx.fill();
-      ctx.drawImage(SPRITES.icons.paw_stamp, sx - 24, sy - 24, 48, 48);
+      ctx.drawImage(isDogCharActive() ? SPRITES.icons.dog_paw : SPRITES.icons.paw_stamp, sx - 24, sy - 24, 48, 48);
       ctx.restore();
     });
 
@@ -10410,13 +11440,16 @@
       const a = Math.max(0, rc.life / rc.maxLife);
       ctx.save();
       ctx.globalAlpha = a * 0.75;
-      ctx.fillStyle = rc.isUlt ? 'rgba(250, 204, 21, 0.35)' : 'rgba(239, 68, 68, 0.35)';
+      const _dogR = isDogCharActive();
+      ctx.fillStyle = _dogR
+        ? (rc.isUlt ? 'rgba(56, 189, 248, 0.32)' : 'rgba(251, 146, 60, 0.36)')
+        : (rc.isUlt ? 'rgba(250, 204, 21, 0.35)' : 'rgba(239, 68, 68, 0.35)');
       ctx.beginPath();
       ctx.moveTo(rx, ry);
       ctx.arc(rx, ry, rc.range, rc.angle - rc.half, rc.angle + rc.half);
       ctx.closePath();
       ctx.fill();
-      ctx.strokeStyle = rc.isUlt ? '#fde047' : '#ff5252';
+      ctx.strokeStyle = _dogR ? (rc.isUlt ? '#38bdf8' : '#fde047') : (rc.isUlt ? '#fde047' : '#ff5252');
       ctx.lineWidth = 4;
       ctx.beginPath();
       ctx.arc(rx, ry, rc.range * (1 - a * 0.3), rc.angle - rc.half, rc.angle + rc.half);
@@ -10437,10 +11470,45 @@
         ctx.save();
         ctx.translate(ox, oy);
         ctx.rotate(state.orbitAngle * 3);
-        ctx.drawImage(SPRITES.icons.scratch, -sz / 2, -sz / 2, sz, sz);
+        ctx.drawImage(isDogCharActive() ? SPRITES.icons.dog_whirl : SPRITES.icons.scratch, -sz / 2, -sz / 2, sz, sz);
         ctx.restore();
       }
     }
+
+    // Orbiting Dog Tail Helicopter Rotors (유찹츄 꼬리 헬리콥터!)
+    if (p.skills.dog_tail_whip > 0 && !p.fusedSkills.dog_tail_whip) {
+      const isUlt = p.skills.dog_tail_whip >= MAX_SKILL_LV;
+      const count = isUlt ? 4 : (p.skills.dog_tail_whip >= 6 ? 3 : 2);
+      const orbitR = isUlt ? 115 : (66 + p.skills.dog_tail_whip * 4.5);
+      const sz = isUlt ? 34 : 26;
+      const tAng = state.tailAngle || 0;
+      ctx.save();
+      ctx.strokeStyle = isUlt ? 'rgba(56, 189, 248, 0.25)' : 'rgba(251, 191, 36, 0.25)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.arc(px, py, orbitR, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      for (let k = 0; k < count; k++) {
+        const ang = tAng + (Math.PI * 2 * k) / count;
+        // Sweeping wind arc trailing behind each spinning tail blade
+        ctx.strokeStyle = isUlt ? '#38bdf8' : '#fde047';
+        ctx.lineWidth = isUlt ? 5 : 3.5;
+        ctx.beginPath();
+        ctx.arc(px, py, orbitR, ang - 0.65, ang);
+        ctx.stroke();
+        const ox = Math.floor(px + Math.cos(ang) * orbitR);
+        const oy = Math.floor(py + Math.sin(ang) * orbitR);
+        ctx.save();
+        ctx.translate(ox, oy);
+        ctx.rotate(ang + Math.PI * 0.45);
+        ctx.drawImage(SPRITES.icons.dog_tail, -sz / 2, -sz / 2, sz, sz);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
 
     // Detailed Pixel-Stepped Churu Lightning Bolts + Ground Crackle
     state.lightnings.forEach(lt => {
@@ -10483,11 +11551,57 @@
       const sx = Math.floor(sl.x - camX);
       const sy = Math.floor(sl.y - camY);
       const a = Math.max(0, sl.life / sl.maxLife);
+      const prog = 1 - a;
       ctx.save();
-      ctx.globalAlpha = a;
+      ctx.globalAlpha = Math.min(1, a * 1.15);
       ctx.translate(sx, sy);
+
+      if (sl.isBite) {
+        const hr = sl.hitR || sl.radius * 0.76;
+        // Exact hitbox range glow
+        ctx.fillStyle = sl.isUlt ? 'rgba(56, 189, 248, 0.24)' : 'rgba(251, 191, 36, 0.24)';
+        ctx.beginPath();
+        ctx.arc(0, 0, hr, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = sl.isUlt ? '#38bdf8' : '#fde047';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // Snapping upper & lower pixel fang jaws closing onto center!
+        ctx.rotate(sl.angle || 0);
+        const jawGap = Math.max(2, (1 - Math.min(1, prog * 1.8)) * (hr * 0.55));
+        const fangSpan = hr * 0.65;
+        const fangCols = [-0.65, -0.22, 0.22, 0.65];
+        for (const fc of fangCols) {
+          const fx = Math.floor(fc * fangSpan);
+          const fw = sl.isUlt ? 8 : 6;
+          const fh = sl.isUlt ? 14 : 11;
+          // Top fang pointing down
+          ctx.fillStyle = '#1c110a';
+          ctx.fillRect(fx - fw / 2 - 1, -jawGap - fh - 1, fw + 2, fh + 2);
+          ctx.fillStyle = sl.isUlt ? '#fef08a' : '#ffffff';
+          ctx.fillRect(fx - fw / 2, -jawGap - fh, fw, fh);
+          // Bottom fang pointing up
+          ctx.fillStyle = '#1c110a';
+          ctx.fillRect(fx - fw / 2 - 1, jawGap - 1, fw + 2, fh + 2);
+          ctx.fillStyle = sl.isUlt ? '#38bdf8' : '#fef08a';
+          ctx.fillRect(fx - fw / 2, jawGap, fw, fh);
+        }
+        ctx.restore();
+        return;
+      }
+
+      // Claw slash: show exact hitbox ring + crisp 3-row pixel arc right at hit edge
+      const r = sl.hitR || sl.radius * 0.72;
+      ctx.fillStyle = sl.isUlt ? 'rgba(217, 70, 239, 0.14)' : 'rgba(245, 158, 11, 0.14)';
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = sl.isUlt ? 'rgba(217, 70, 239, 0.5)' : 'rgba(245, 158, 11, 0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
       ctx.rotate(sl.angle || 0);
-      const r = sl.radius * 0.72;
       for (let k = -1; k <= 1; k++) {
         const yOff = k * 9;
         for (let step = -7; step <= 7; step++) {
@@ -10495,9 +11609,10 @@
           const bx = Math.floor(Math.cos(ang) * r);
           const by = Math.floor(Math.sin(ang) * r + yOff);
           const sz = Math.abs(step) < 4 ? (sl.isUlt ? 7 : 5) : 4;
-          ctx.fillStyle = sl.isUlt ? '#d946ef' : '#f59e0b';
+          const _dogS = isDogCharActive();
+          ctx.fillStyle = _dogS ? (sl.isUlt ? '#38bdf8' : '#fb923c') : (sl.isUlt ? '#d946ef' : '#f59e0b');
           ctx.fillRect(bx - 1, by - 1, sz + 2, sz + 2);
-          ctx.fillStyle = sl.isUlt ? '#fef08a' : '#ffffff';
+          ctx.fillStyle = _dogS ? '#fef08a' : (sl.isUlt ? '#fef08a' : '#ffffff');
           ctx.fillRect(bx, by, sz - 1, sz - 1);
         }
       }
@@ -10508,17 +11623,18 @@
     state.projectiles.forEach(pr => {
       const sx = Math.floor(pr.x - camX);
       const sy = Math.floor(pr.y - camY);
+      const _dogP = isDogCharActive();
       if (pr.kind === 'yarn') {
-        ctx.drawImage(SPRITES.icons.yarn, sx - 12, sy - 12, 24, 24);
+        ctx.drawImage(_dogP ? SPRITES.icons.dog_tennis : SPRITES.icons.yarn, sx - 12, sy - 12, 24, 24);
       } else if (pr.kind === 'laser') {
         ctx.save();
-        ctx.strokeStyle = '#ff2e63';
+        ctx.strokeStyle = _dogP ? '#38bdf8' : '#ff2e63';
         ctx.lineWidth = 5;
         ctx.beginPath();
         ctx.moveTo(sx, sy);
         ctx.lineTo(sx - pr.vx * 0.045, sy - pr.vy * 0.045);
         ctx.stroke();
-        ctx.strokeStyle = '#ffffff';
+        ctx.strokeStyle = _dogP ? '#fef08a' : '#ffffff';
         ctx.lineWidth = 2;
         ctx.stroke();
         ctx.restore();
@@ -10526,28 +11642,78 @@
         const sz = pr.isUlt ? 34 : 26;
         ctx.save();
         ctx.translate(sx, sy);
-        ctx.rotate(pr.rot);
-        ctx.drawImage(SPRITES.icons.fishbone, -sz / 2, -sz / 2, sz, sz);
+        ctx.rotate(pr.rot || 0);
+        const _fbSp = (pr.dmgKey === 'dog_frisbee') ? SPRITES.icons.dog_frisbee : (_dogP ? SPRITES.icons.dog_bone_rain : SPRITES.icons.fishbone);
+        ctx.drawImage(_fbSp, -sz / 2, -sz / 2, sz, sz);
         ctx.restore();
       } else if (pr.kind === 'super_star') {
         ctx.save();
-        ctx.fillStyle = '#e879f9';
-        ctx.beginPath();
-        ctx.arc(sx, sy, 10, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#fef08a';
-        ctx.beginPath();
-        ctx.arc(sx, sy, 5, 0, Math.PI * 2);
-        ctx.fill();
+        if (_dogP && pr.dmgKey === 'dog_fetch_meteor') {
+          // Giant glowing Golden Fetch Ball with fiery comet tail!
+          ctx.strokeStyle = 'rgba(251, 146, 60, 0.7)';
+          ctx.lineWidth = pr.radius * 1.1;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(sx - pr.vx * 0.06, sy - pr.vy * 0.06);
+          ctx.stroke();
+          ctx.fillStyle = '#f59e0b';
+          ctx.beginPath();
+          ctx.arc(sx, sy, pr.radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(sx - pr.radius * 0.3, sy - pr.radius * 0.3, pr.radius * 0.3, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (_dogP) {
+          ctx.translate(sx, sy);
+          ctx.rotate(performance.now() * 0.01);
+          ctx.fillStyle = '#fb923c';
+          ctx.fillRect(-10, -3, 20, 6);
+          ctx.fillRect(-3, -10, 6, 20);
+          ctx.fillStyle = '#fef08a';
+          ctx.fillRect(-5, -5, 10, 10);
+        } else {
+          ctx.fillStyle = '#e879f9';
+          ctx.beginPath();
+          ctx.arc(sx, sy, 10, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath();
+          ctx.arc(sx, sy, 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
         ctx.restore();
       } else if (pr.kind === 'hairball') {
         const sz = pr.isUlt ? 32 : 22;
-        ctx.drawImage(SPRITES.icons.hairball, sx - sz / 2, sy - sz / 2, sz, sz);
+        ctx.drawImage(_dogP ? SPRITES.icons.dog_biscuit : SPRITES.icons.hairball, sx - sz / 2, sy - sz / 2, sz, sz);
       } else if (pr.kind === 'milk') {
-        ctx.fillStyle = '#e0f2fe';
-        ctx.beginPath();
-        ctx.arc(sx, sy, pr.radius, 0, Math.PI * 2);
-        ctx.fill();
+        if (pr.dmgKey === 'dog_mud_splash') {
+          // Sparkling cyan water-shake droplet with tail!
+          ctx.save();
+          ctx.strokeStyle = '#7dd3fc';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(sx - pr.vx * 0.035, sy - pr.vy * 0.035);
+          ctx.stroke();
+          ctx.fillStyle = '#0284c7';
+          ctx.beginPath();
+          ctx.arc(sx, sy, pr.radius + 1, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#bae6fd';
+          ctx.beginPath();
+          ctx.arc(sx - 1, sy - 1, pr.radius * 0.55, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        } else {
+          ctx.fillStyle = '#e0f2fe';
+          ctx.beginPath();
+          ctx.arc(sx, sy, pr.radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
       } else if (pr.kind === 'meow_wave') {
         ctx.save();
         ctx.strokeStyle = pr.isUlt ? '#facc15' : '#ff5252';
@@ -10624,6 +11790,20 @@
       ctx.save();
       ctx.globalAlpha = alpha;
       ctx.translate(hx, hy);
+      if (isDogCharActive()) {
+        const r = prog * 18 + 6;
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.rotate(fx.angle || 0);
+        dot(-8, -2, '#fde047', 4); dot(4, -2, '#fde047', 4);
+        dot(-2, -8, '#fb923c', 4); dot(-2, 4, '#fb923c', 4);
+        dot(-2, -2, '#ffffff', 4);
+        ctx.restore();
+        return;
+      }
 
       if (fx.kind === 'claw') {
         // Crisp 3-row pixel claw gash + hot white spark pixels
@@ -12776,20 +13956,34 @@
     tg.imageSmoothingEnabled = false;
     tg.drawImage(SPRITES.catBig, 0, 0, 96, 96);
 
+    let m9Timer = null;
     let splashTimer = null;
-    const finishSplash = () => {
+    const finishStudioSplash = () => {
       if (splashTimer) { clearTimeout(splashTimer); splashTimer = null; }
       const sp = document.getElementById('studioSplash');
       if (sp) sp.classList.remove('active');
       openCutscene('prologue', false);
     };
-    const spEl = document.getElementById('studioSplash');
-    if (spEl) {
-      spEl.classList.add('active');
-      spEl.addEventListener('click', finishSplash, { once: true });
-      splashTimer = setTimeout(finishSplash, 3050);
+    const startStudioSplash = () => {
+      if (m9Timer) { clearTimeout(m9Timer); m9Timer = null; }
+      const m9 = document.getElementById('m9Splash');
+      if (m9) m9.classList.remove('active');
+      const spEl = document.getElementById('studioSplash');
+      if (spEl) {
+        spEl.classList.add('active');
+        spEl.addEventListener('click', finishStudioSplash, { once: true });
+        splashTimer = setTimeout(finishStudioSplash, 3050);
+      } else {
+        openCutscene('prologue', false);
+      }
+    };
+    const m9El = document.getElementById('m9Splash');
+    if (m9El) {
+      m9El.classList.add('active');
+      m9El.addEventListener('click', startStudioSplash, { once: true });
+      m9Timer = setTimeout(startStudioSplash, 4550);
     } else {
-      openCutscene('prologue', false);
+      startStudioSplash();
     }
 
     if (rafId) cancelAnimationFrame(rafId);
@@ -13818,12 +15012,33 @@
       churu_beam: { name: 'Churu Lightning', ultName: 'Thunder Churu Smite', desc: 'Calls instant lightning on enemies in range.', ultDesc: '★ULT: 5x rapid thunderbolts strike foes!' },
       feather:    { name: 'Feather Rod', ultName: 'Twin Phoenix Whip', desc: 'Swings a teasing feather wand sweeping foes.', ultDesc: '★ULT: Dual 360° blazing phoenix rods!' },
       paw_stamp:  { name: 'Jelly Paw Stamp', ultName: 'Crimson Bean Trail', desc: 'Leaves burning jelly pawprints as you walk.', ultDesc: '★ULT: Huge blazing paw zones melt swarms!' },
-      meow_shout: { name: 'Hiss Shockwave', ultName: 'Emperor Lion Roar', desc: 'Fires a frontal sonic hiss with knockback.', ultDesc: '★ULT: Wide-cone royal roar blasts hordes!' }
+      meow_shout: { name: 'Hiss Shockwave', ultName: 'Emperor Lion Roar', desc: 'Fires a frontal sonic hiss with knockback.', ultDesc: '★ULT: Wide-cone royal roar blasts hordes!' },
+      dog_frisbee:   { name: 'Frisbee Boomerang', ultName: 'Solar Frisbee Storm', desc: 'Yuchapchu Exclusive: Throws spinning piercing frisbees.', ultDesc: '★ULT: 5 solar frisbees soar in all directions!' },
+      dog_bone_rain: { name: 'Golden Bone Rain',  ultName: 'Meteor Bone Barrage', desc: 'Yuchapchu Exclusive: Drops heavy golden bones for AoE.', ultDesc: '★ULT: Triple giant golden bone meteor drops!' },
+      dog_zoomies:   { name: 'Zoomies Shockwave', ultName: 'Supersonic Zoomies',  desc: 'Yuchapchu Exclusive: Retriever dash energy knocks foes back.', ultDesc: '★ULT: Screen-shaking supersonic golden zoomies!' },
+      dog_bite:          { name: 'Chomp Bite',        ultName: 'Golden Fang Frenzy',  desc: 'Yuchapchu Exclusive: Chomps nearby foes & heals HP on hit.', ultDesc: '★ULT: 4-way giant golden fangs + heavy lifesteal!' },
+      dog_tail_whip:     { name: 'Tail Helicopter',   ultName: 'Typhoon Tail Spin',   desc: 'Yuchapchu Exclusive: Orbiting tail blades continuously hit & knock foes back.', ultDesc: '★ULT: 4 high-speed golden tail rotors orbit & knock swarms back!' },
+      dog_dig_quake:     { name: 'Dig Earthquake',    ultName: 'Earth-Split Quake',   desc: 'Yuchapchu Exclusive: Digs dirt shockwaves ahead of you.', ultDesc: '★ULT: Triple mega earth-splitting shockwaves!' },
+      dog_tennis_cannon: { name: 'Tennis Rally',      ultName: 'Hyper Tennis Chaos',  desc: 'Yuchapchu Exclusive: Bouncing tennis balls gain speed per hit.', ultDesc: '★ULT: 5 turbo rainbow tennis balls ricochet endlessly!' },
+      dog_bone_gatling:  { name: 'Bone Gatling',      ultName: 'Golden Bone Volley',  desc: 'Yuchapchu Exclusive: Fires rapid fan-spread bone volleys.', ultDesc: '★ULT: 7-way piercing golden bone barrage!' },
+      dog_mud_splash:    { name: 'Wet-Dog Shake',     ultName: 'Waterpark Tsunami',   desc: 'Yuchapchu Exclusive: Shakes off 360° spiraling water droplets.', ultDesc: '★ULT: 12-way piercing waterpark tsunami spiral!' },
+      dog_sniff_mark:    { name: 'Golden Territory',  ultName: 'Emperor Golden Zone', desc: 'Yuchapchu Exclusive: Drops golden paw zones that burn enemies.', ultDesc: '★ULT: Triple giant golden territory blasts!' },
+      dog_howl_buff:     { name: 'Moonlight Howl',    ultName: 'Alpha Legend Howl',   desc: 'Yuchapchu Exclusive: Full-screen sonic howl damages foes & heals.', ultDesc: '★ULT: Massive alpha howl + big HP recovery!' },
+      dog_fetch_meteor:  { name: 'Golden Fetch Ball', ultName: 'Cosmic Tennis Orbit', desc: 'Yuchapchu Exclusive: Giant golden ball chases toughest foes.', ultDesc: '★ULT: 3 giant boss-seeking golden balls crush elites!' }
     },
     supers: {
-      super_bigbang: { name: 'Cosmic Cat Big Bang', desc: 'Unleashes cosmic shockwaves & 8 homing star blasts!' },
-      super_empire:  { name: 'Cat Empire Judgment', desc: 'Rains divine lightning & golden judgment beams!' },
-      super_meteor:  { name: 'Chonky Cat Meteor', desc: 'Summons dimension-shattering chonky meteors!' }
+      super_bigbang:        { name: 'Cosmic Cat Big Bang', desc: '⚡SUPER: Cosmic shockwaves & 10 homing star blasts!' },
+      super_empire:         { name: 'Cat Empire Judgment', desc: '⚡SUPER: Golden tuna meteors & 6x omega beams!' },
+      super_meteor:         { name: 'Chonky Cat Meteor', desc: '⚡SUPER: 6-way golden claw storm & rainbow yarn!' },
+      super_catnip_nova:    { name: 'Infinite Catnip Nova', desc: '⚡SUPER: Emerald supernova & 10-way golden fishblades!' },
+      super_laser_symphony: { name: 'Omega Laser Symphony', desc: '⚡SUPER: 8-way piercing lasers & 6x thunder strikes!' },
+      super_nine_lives:     { name: 'Nine-Lives Soul', desc: '⚡SUPER: 8-way cosmic claws & 10x star barrage!' },
+      dog_super_bigbang:    { name: 'Cosmic Retriever Big Bang', desc: '⚡SUPER(Dog): Golden cosmic shockwave & 8x star blasts!' },
+      dog_super_empire:     { name: 'Dog Empire Judgment', desc: '⚡SUPER(Dog): 4x golden bone meteors & 5x omega beams!' },
+      dog_super_meteor:     { name: 'Chonky Retriever Meteor', desc: '⚡SUPER(Dog): 6-way golden paw storm & rainbow tennis!' },
+      dog_super_frisbee_storm: { name: 'Solar Frisbee Galaxy', desc: '⚡SUPER(Dog): 8-way piercing solar frisbees & wind wave!' },
+      dog_super_zoomies_overdrive: { name: 'Supersonic Zoomies', desc: '⚡SUPER(Dog): 360° golden zoomies wave & 6x treat thunder!' },
+      dog_super_howl:       { name: 'Legendary Retriever Howl', desc: '⚡SUPER(Dog): 8-way royal woof cones & 8x biscuit bombs!' }
     },
     biomes: {
       forest: '🌲 Mystic Forest', desert: '🏜️ Golden Desert', arctic: '❄️ Frozen Arctic',
@@ -14104,6 +15319,7 @@
     const ntInp = document.getElementById('ownerNameInput');
     if (ntInp) ntInp.placeholder = CUR_LANG === 'en' ? 'Alex' : '민수';
 
+    if (typeof applyCharacterSkillTheme === 'function') applyCharacterSkillTheme();
     if (typeof translateNode === 'function') translateNode(document.body);
     syncTitleMetaBadges();
     if (prologueState.active) syncPrologueUI();
@@ -14929,6 +16145,84 @@
     CanvasRenderingContext2D.prototype._v29TrHooked = true;
   }
 
+
+  // Dog-concept skill pack for 유찹츄 (replaces cat-themed names/descriptions cleanly when playing a Retriever!)
+  const DOG_SKILL_THEMES = {
+    ko: {
+      punch:      { name: '황금 멍펀치',       ultName: '천지개벽 왕발톱',       desc: '가장 가까운 적 방향으로 묵직한 리트리버 앞발 펀치를 날립니다.', ultDesc: '★궁극: 4방향 초대형 황금 왕발톱 난무!' },
+      yarn:       { name: '테니스공 슈팅',     ultName: '폭주 무지개 테니스공',  desc: '적과 화면 벽에 통통 튀는 테니스공을 발사합니다.', ultDesc: '★궁극: 거대 무지개 테니스공 연쇄 반사 폭발!' },
+      catnip:     { name: '산책 잔디 오라',    ultName: '절대 영역 공원 폭풍',   desc: '주변 적에게 지속 피해와 둔화를 주는 푸른 잔디 오라.', ultDesc: '★궁극: 초대형 에메랄드 공원 폭풍으로 적을 초토화!' },
+      laser:      { name: '산책 손전등 빔',    ultName: '오메가 골든 빔',        desc: '가까운 적을 관통하는 고속 밤산책 손전등 레이저 발사.', ultDesc: '★궁극: 굵은 황금 관통 빔 5연발 일제 사격!' },
+      fishbone:   { name: '뼈다귀 부메랑',     ultName: '황금 뼈다귀 폭풍검',    desc: '던졌다 돌아오는 맛있는 뼈다귀로 왕복 타격합니다.', ultDesc: '★궁극: 8방향 거대 황금 뼈다귀 폭풍!' },
+      tuna:       { name: '특대 개껌 낙하',    ultName: '메테오 특대 개껌',      desc: '하늘에서 거대 개껌이 떨어져 범위 폭발합니다.', ultDesc: '★궁극: 특대 황금 개껌 연쇄 메테오 폭격!' },
+      hairball:   { name: '비스킷 포탄',       ultName: '대폭발 황금 비스킷',    desc: '가장 가까운 적에게 범위 폭발하는 강아지 비스킷을 발사합니다.', ultDesc: '★궁극: 초대형 황금 비스킷 3연발 광역 폭격!' },
+      bell:       { name: '산책 방울 음파',    ultName: '지진 목줄 공명',        desc: '리트리버 주변으로 적을 밀어내는 산책 방울 음파를 방출합니다.', ultDesc: '★궁극: 전장을 뒤흔드는 초강력 황금 목줄 충격파!' },
+      scratch:    { name: '물털기 회오리',     ultName: '초강력 워터 토네이도',  desc: '리트리버 주위를 빙글빙글 돌며 적을 베는 물털기 회오리.', ultDesc: '★궁극: 6개의 초고속 워터 토네이도가 주변을 초토화!' },
+      milk:       { name: '멍멍 물대포',       ultName: '은하수 맑은 폭포',      desc: '가까운 적을 향해 시원한 물방울을 연사합니다.', ultDesc: '★궁극: 부채꼴로 쏟아지는 9연발 은하수 폭포!' },
+      box:        { name: '땅속 뼈다귀 지뢰',  ultName: '핵폭발 보물 지뢰',      desc: '적이 밟으면 폭발하는 비밀 뼈다귀 트랩을 묻어둡니다.', ultDesc: '★궁극: 초대형 연쇄 폭발 보물 지뢰 다량 투하!' },
+      churu_beam: { name: '고구마 간식 번개',  ultName: '천둥 간식 심판',        desc: '주변 적 머리 위로 즉발 황금 간식 번개를 내리꽂습니다.', ultDesc: '★궁극: 6연쇄 황금 천둥 간식 심판 낙뢰!' },
+      feather:    { name: '무지개 목줄 채찍',  ultName: '폭풍 산책줄 채찍',      desc: '무지개 산책줄을 좌우 진자로 휘둘러 적을 타격합니다.', ultDesc: '★궁극: 사방으로 휘몰아치는 초장거리 폭풍 산책줄!' },
+      paw_stamp:  { name: '리트리버 발도장',   ultName: '거대 골든 발도장',      desc: '달리는 발자취마다 큼직한 강아지 발도장을 남겨 추격하는 적을 둔화·타격합니다.', ultDesc: '★궁극: 3연속 거대 골든 발도장으로 적을 압사!' },
+      meow_shout: { name: '왈왈 대포효',       ultName: '절대 군주 멍사자후',    desc: '전방 부채꼴 범위로 우렁찬 멍멍 음파를 뿜어 적을 밀쳐내고 타격합니다.', ultDesc: '★궁극: 적을 날려버리는 360도 절대 군주 멍사자후!' }
+    },
+    en: {
+      punch:      { name: 'Golden Paw Punch',  ultName: 'Heaven-Split Paws',     desc: 'Slashes nearby foes with mighty retriever paws.', ultDesc: '★ULT: 4-way giant golden paw barrage!' },
+      yarn:       { name: 'Tennis Ball Shot',  ultName: 'Rainbow Tennis Chaos',  desc: 'Launches bouncing tennis balls off foes & walls.', ultDesc: '★ULT: Giant rainbow tennis ball chain blasts!' },
+      catnip:     { name: 'Park Grass Aura',   ultName: 'Emerald Park Storm',    desc: 'Damages & slows enemies in a soothing lawn aura.', ultDesc: '★ULT: Massive emerald park storm shreds all foes!' },
+      laser:      { name: 'Flashlight Beam',   ultName: 'Omega Golden Beam',     desc: 'Fires high-speed piercing night-walk beams.', ultDesc: '★ULT: 5x thick golden piercing beam volley!' },
+      fishbone:   { name: 'Bone Boomerang',    ultName: 'Golden Boneblade',      desc: 'Throws returning bones hitting twice.', ultDesc: '★ULT: 8-way giant golden bone storm!' },
+      tuna:       { name: 'Giant Chew Drop',   ultName: 'Orbital Chew Nuke',     desc: 'Drops heavy dog chews from the sky for AoE.', ultDesc: '★ULT: Giant shockwave chew bombardment!' },
+      hairball:   { name: 'Biscuit Cannon',    ultName: 'Meteor Biscuit',        desc: 'Blasts explosive dog biscuits with splash AoE.', ultDesc: '★ULT: Triple mega-splash meteor biscuits!' },
+      bell:       { name: 'Collar Bell Wave',  ultName: 'Divine Leash Wave',     desc: 'Emits radial sonic waves pushing foes back.', ultDesc: '★ULT: Screen-shaking golden collar shockwave!' },
+      scratch:    { name: 'Wet-Dog Whirl',     ultName: 'Hydro Tornado Orbit',   desc: 'Spinning splash blades slice nearby foes.', ultDesc: '★ULT: 5 blazing hydro blades at turbo speed!' },
+      milk:       { name: 'Pup Water Blaster', ultName: 'Milky Way Cascade',     desc: 'Rapid fan-spread bursts of fresh water.', ultDesc: '★ULT: 7-way piercing galaxy water stream!' },
+      box:        { name: 'Buried Bone Mine',  ultName: 'TNT Treasure Trap',     desc: 'Buries secret bone traps that explode on contact.', ultDesc: '★ULT: Double giant chain-blast treasure mines!' },
+      churu_beam: { name: 'Treat Lightning',   ultName: 'Thunder Treat Smite',   desc: 'Calls instant lightning on enemies in range.', ultDesc: '★ULT: 5x rapid thunderbolts strike foes!' },
+      feather:    { name: 'Rainbow Leash Whip',ultName: 'Twin Phoenix Leash',    desc: 'Swings a rainbow walking leash sweeping foes.', ultDesc: '★ULT: Dual 360° blazing phoenix leashes!' },
+      paw_stamp:  { name: 'Puppy Paw Stamp',   ultName: 'Golden Bean Trail',     desc: 'Leaves burning retriever pawprints as you walk.', ultDesc: '★ULT: Huge blazing paw zones melt swarms!' },
+      meow_shout: { name: 'Mega Bark Wave',    ultName: 'Emperor Woof Roar',     desc: 'Fires a frontal sonic bark with knockback.', ultDesc: '★ULT: Wide-cone royal woof blasts hordes!' }
+    }
+  };
+
+  function applyCharacterSkillTheme() {
+    if (!__i18nReady) return;
+    const curDef = CAT_CHARACTERS.find(c => c.id === META_DATA.selectedCat);
+    const isDog = !!(curDef && curDef.isDog);
+    const lang = (typeof CUR_LANG !== 'undefined' && CUR_LANG === 'en') ? 'en' : 'ko';
+    SKILLS.forEach((sk, i) => {
+      if (isDog && DOG_SKILL_THEMES[lang][sk.id]) {
+        const d = DOG_SKILL_THEMES[lang][sk.id];
+        sk.name = d.name; sk.ultName = d.ultName; sk.desc = d.desc; sk.ultDesc = d.ultDesc;
+      } else {
+        const k = KO_ORIG.skills[i];
+        const e = EN_DATA.skills[sk.id];
+        sk.name = (lang === 'en' && e) ? e.name : k.name;
+        sk.ultName = (lang === 'en' && e) ? e.ultName : k.ultName;
+        sk.desc = (lang === 'en' && e) ? e.desc : k.desc;
+        sk.ultDesc = (lang === 'en' && e) ? e.ultDesc : k.ultDesc;
+      }
+    });
+    if (isDog) {
+      SKILL_DMG_LABELS.claw = lang === 'en' ? '🐶 Golden Paw Punch' : '🐶 황금 멍펀치';
+      SKILL_DMG_LABELS.yarn = lang === 'en' ? '🎾 Tennis Ball Shot' : '🎾 테니스공 슈팅';
+      SKILL_DMG_LABELS.leaf = lang === 'en' ? '🌿 Park Grass Aura' : '🌿 산책 잔디 오라';
+      SKILL_DMG_LABELS.laser = lang === 'en' ? '🔦 Flashlight Beam' : '🔦 산책 손전등 빔';
+      SKILL_DMG_LABELS.fishbone = lang === 'en' ? '🦴 Bone Boomerang' : '🦴 뼈다귀 부메랑';
+      SKILL_DMG_LABELS.tuna = lang === 'en' ? '🍖 Giant Chew Drop' : '🍖 특대 개껌 낙하';
+      SKILL_DMG_LABELS.hairball = lang === 'en' ? '🍪 Biscuit Cannon' : '🍪 비스킷 포탄';
+      SKILL_DMG_LABELS.scratch = lang === 'en' ? '💦 Wet-Dog Whirl' : '💦 물털기 회오리';
+      SKILL_DMG_LABELS.box = lang === 'en' ? '🦴 Buried Bone Mine' : '🦴 땅속 뼈다귀 지뢰';
+      SKILL_DMG_LABELS.zap = lang === 'en' ? '⚡ Treat Lightning' : '⚡ 고구마 간식 번개';
+      SKILL_DMG_LABELS.feather = lang === 'en' ? '🎀 Rainbow Leash Whip' : '🎀 무지개 목줄 채찍';
+      SKILL_DMG_LABELS.paw = lang === 'en' ? '🐾 Puppy Paw Stamp' : '🐾 리트리버 발도장';
+      SKILL_DMG_LABELS.roar = lang === 'en' ? '🗣️ Mega Bark Wave' : '🗣️ 왈왈 대포효';
+    } else {
+      Object.keys(KO_ORIG.dmgLabels).forEach(k => {
+        SKILL_DMG_LABELS[k] = (lang === 'en' && EN_DATA.dmgLabels[k]) ? EN_DATA.dmgLabels[k] : KO_ORIG.dmgLabels[k];
+      });
+    }
+  }
+
   const toggleLanguageHandler = () => {
     SFX.init(true);
     SFX.slotLock();
@@ -14937,6 +16231,7 @@
   };
   document.getElementById('btnToggleLang').addEventListener('click', toggleLanguageHandler);
   document.getElementById('btnSettingsLang').addEventListener('click', toggleLanguageHandler);
+  __i18nReady = true;
   applyLanguage(CUR_LANG);
 
 })();
