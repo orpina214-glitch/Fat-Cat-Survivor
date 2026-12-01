@@ -2809,6 +2809,88 @@
          1.5px  1.5px 0 #2b170a,
          0 3px 0 #1a0d05 !important;
     }
+
+    /* 16. Mobile & Desktop HUD / Safe-Area / Anti-Overlap UI Positioning Polish */
+    html, body, #gameWrap {
+      overscroll-behavior: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .hud-top {
+      padding: max(8px, env(safe-area-inset-top)) 10px 6px !important;
+    }
+    .hud-controls-hint {
+      left: 50% !important;
+      right: auto !important;
+      transform: translateX(-50%);
+      bottom: 10px !important;
+      white-space: nowrap;
+    }
+    #btnDash {
+      right: 16px !important;
+      bottom: max(20px, env(safe-area-inset-bottom)) !important;
+    }
+    #coopEmoteWrap {
+      right: 18px !important;
+      bottom: calc(max(20px, env(safe-area-inset-bottom)) + 78px) !important;
+    }
+    @media (hover: none), (max-width: 640px) {
+      .hud-controls-hint {
+        display: none !important;
+      }
+      .hud-row {
+        gap: 4px !important;
+      }
+      .hud-group {
+        gap: 4px !important;
+      }
+      .hud-badge {
+        font-size: 11px !important;
+        padding: 3px 6px !important;
+      }
+      .hp-mini-wrap {
+        width: 58px !important;
+      }
+      .hud-timer {
+        font-size: 11.5px !important;
+        padding: 3px 7px !important;
+      }
+      .minimap-box {
+        top: calc(max(8px, env(safe-area-inset-top)) + 130px) !important;
+        right: 8px !important;
+        padding: 3px !important;
+      }
+      #minimapCanvas {
+        width: 82px !important;
+        height: 82px !important;
+      }
+      .minimap-legend {
+        font-size: 8px !important;
+        gap: 3px !important;
+      }
+      .hud-skills {
+        bottom: max(12px, env(safe-area-inset-bottom)) !important;
+        left: 8px !important;
+        max-width: calc(100vw - 104px) !important;
+        gap: 4px !important;
+      }
+      .skill-chip {
+        padding: 3px 5px !important;
+        font-size: 10px !important;
+      }
+      #btnDash {
+        width: 62px !important;
+        height: 62px !important;
+        right: 12px !important;
+        bottom: max(16px, env(safe-area-inset-bottom)) !important;
+      }
+      #coopEmoteWrap {
+        right: 14px !important;
+        bottom: calc(max(16px, env(safe-area-inset-bottom)) + 70px) !important;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -6746,7 +6828,15 @@
     if (data.nextItemUid) nextItemUid = Math.max(nextItemUid, data.nextItemUid);
     if (state.shopItems.length === 0) refreshShopForStage();
 
-    closeOverlayAnimated(document.getElementById('saveLoadOverlay'));
+    state.pointer.active = false;
+    state.pointer.id = null;
+    state.keys = {};
+    state.p1Downed = false;
+    state.dashTimer = 0;
+    ['m9Splash', 'studioSplash', 'prologueOverlay', 'titleScreen', 'saveLoadOverlay'].forEach(oid => {
+      const el = document.getElementById(oid);
+      if (el) el.classList.remove('active', 'closing');
+    });
     SFX.uniqueFanfare();
     showToast(idx === 'auto' ? `🔄 자동 저장 불러오기 완료! (STAGE ${state.stage})` : `📂 슬롯 ${idx + 1} 불러오기 완료! (STAGE ${state.stage})`);
     openShop();
@@ -8112,6 +8202,11 @@
     const bossMode = !isEndless && isBossStage();
     state.mode = 'playing';
     state.inMobileShop = false;
+    state.pointer.active = false;
+    state.pointer.id = null;
+    state.keys = {};
+    state.p1Downed = false;
+    state.dashTimer = 0;
     state.stageTimer = STAGE_DURATION;
     state.endlessElapsed = 0;
     state.nextRareTime = 45;
@@ -12310,7 +12405,7 @@
 
   canvas.addEventListener('pointerdown', e => {
     if (state.mode !== 'playing') return;
-    if (state.pointer.active && state.pointer.id != null) return;
+    e.preventDefault();
     SFX.init(true);
     state.pointer.active = true;
     state.pointer.id = e.pointerId;
@@ -12318,13 +12413,17 @@
     state.pointer.startY = e.clientY;
     state.pointer.curX = e.clientX;
     state.pointer.curY = e.clientY;
-  });
+    if (canvas.setPointerCapture) {
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+  }, { passive: false });
 
   window.addEventListener('pointermove', e => {
-    if (!state.pointer.active || (state.pointer.id != null && e.pointerId !== state.pointer.id)) return;
+    if (state.mode !== 'playing' || !state.pointer.active) return;
+    if (state.pointer.id != null && e.pointerId !== state.pointer.id) return;
     state.pointer.curX = e.clientX;
     state.pointer.curY = e.clientY;
-  });
+  }, { passive: true });
 
   const endJoystickPointer = e => {
     if (!state.pointer.active) return;
@@ -12334,6 +12433,53 @@
   };
   window.addEventListener('pointerup', endJoystickPointer);
   window.addEventListener('pointercancel', endJoystickPointer);
+
+  // Touch fallback for mobile WebViews (KakaoTalk / older iOS Safari) where PointerEvent drags can drop
+  canvas.addEventListener('touchstart', e => {
+    if (state.mode !== 'playing') return;
+    e.preventDefault();
+    SFX.init(true);
+    if (state.pointer.active) return;
+    const t = e.changedTouches && e.changedTouches[0];
+    if (!t) return;
+    state.pointer.active = true;
+    state.pointer.id = 'touch_' + t.identifier;
+    state.pointer.startX = t.clientX;
+    state.pointer.startY = t.clientY;
+    state.pointer.curX = t.clientX;
+    state.pointer.curY = t.clientY;
+  }, { passive: false });
+
+  canvas.addEventListener('touchmove', e => {
+    if (state.mode !== 'playing' || !state.pointer.active) return;
+    e.preventDefault();
+    for (let i = 0; i < e.changedTouches.length; i++) {
+      const t = e.changedTouches[i];
+      if (state.pointer.id === 'touch_' + t.identifier || state.pointer.id == null) {
+        state.pointer.curX = t.clientX;
+        state.pointer.curY = t.clientY;
+        break;
+      }
+    }
+  }, { passive: false });
+
+  const endTouchJoystick = e => {
+    if (!state.pointer.active || typeof state.pointer.id !== 'string' || !state.pointer.id.startsWith('touch_')) return;
+    for (let i = 0; i < e.changedTouches.length; i++) {
+      if (state.pointer.id === 'touch_' + e.changedTouches[i].identifier) {
+        state.pointer.active = false;
+        state.pointer.id = null;
+        break;
+      }
+    }
+  };
+  window.addEventListener('touchend', endTouchJoystick, { passive: true });
+  window.addEventListener('touchcancel', endTouchJoystick, { passive: true });
+  window.addEventListener('blur', () => {
+    state.pointer.active = false;
+    state.pointer.id = null;
+    state.keys = {};
+  });
 
   const TUTORIAL_PAGES = [
     {
