@@ -2891,6 +2891,143 @@
       }
     }
 
+
+    /* 17. Unmistakable Selection Feedback (Level-Up, Slot, Shop, Forge, Synth, Cats, Lottery) */
+    @keyframes pickPop {
+      0%   { transform: scale(0.94); }
+      55%  { transform: translateY(-5px) scale(1.06); }
+      100% { transform: translateY(-3px) scale(1.03); }
+    }
+    .slot-reel {
+      position: relative;
+      transition: transform 0.14s ease, opacity 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .slot-reel.locked,
+    .slot-reel.selected {
+      border: 3px solid #fde047 !important;
+      background: linear-gradient(180deg, #1b3b2b 0%, #11241c 100%) !important;
+      box-shadow:
+        0 0 0 2px #140e24,
+        0 0 22px rgba(253, 224, 71, 0.85),
+        inset 0 0 16px rgba(74, 222, 128, 0.32) !important;
+      transform: translateY(-3px) scale(1.03);
+      animation: pickPop 0.24s ease-out;
+      z-index: 2;
+    }
+    .slot-reel.locked::after,
+    .slot-reel.selected::after {
+      content: '✔ 선택됨';
+      position: absolute;
+      top: -10px;
+      right: -6px;
+      background: linear-gradient(180deg, #fde047, #f59e0b);
+      color: #1c110a;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 2px solid #1c110a;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+      letter-spacing: 0.3px;
+    }
+    body.lang-en .slot-reel.locked::after,
+    body.lang-en .slot-reel.selected::after {
+      content: '✔ PICKED';
+    }
+    /* Dim unselected sibling cards when a choice is locked in! */
+    #lpGrid:has(.locked) .slot-reel:not(.locked),
+    #slotReels:has(.locked) .slot-reel:not(.locked),
+    #bjPickWrap:has(.locked) .slot-reel:not(.locked),
+    #dicePickWrap:has(.locked) .slot-reel:not(.locked),
+    #treasureGrid:has(.locked) .slot-reel:not(.locked),
+    #bundleGrid:has(.locked) .slot-reel:not(.locked) {
+      opacity: 0.48;
+      filter: grayscale(0.35);
+      transform: scale(0.96);
+    }
+
+    /* Inventory & Equip Forge / Synthesis Selection Highlights */
+    .inv-item, .equip-slot, .item-card {
+      transition: transform 0.14s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .inv-item.is-forging,
+    .equip-slot.is-forging {
+      border: 3px solid #fb923c !important;
+      background: linear-gradient(180deg, rgba(251, 146, 60, 0.25), #1d1224) !important;
+      box-shadow: 0 0 18px rgba(251, 146, 60, 0.78), inset 0 0 12px rgba(253, 224, 71, 0.25) !important;
+      transform: translateY(-2px) scale(1.02);
+    }
+    .inv-item.is-forging::after,
+    .equip-slot.is-forging::after {
+      content: '🔨 강화중';
+      position: absolute;
+      top: -8px;
+      right: 4px;
+      background: #fb923c;
+      color: #1c110a;
+      font-size: 9.5px;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1.5px solid #1c110a;
+      z-index: 3;
+    }
+    body.lang-en .inv-item.is-forging::after,
+    body.lang-en .equip-slot.is-forging::after {
+      content: '🔨 FORGING';
+    }
+    .inv-item.is-synth {
+      border: 3px solid #c084fc !important;
+      background: linear-gradient(180deg, rgba(192, 132, 252, 0.24), #1a112c) !important;
+      box-shadow: 0 0 18px rgba(192, 132, 252, 0.75), inset 0 0 12px rgba(56, 189, 248, 0.22) !important;
+      transform: translateY(-2px) scale(1.02);
+    }
+    .inv-item.is-synth::after {
+      content: '⚗️ 합성재료';
+      position: absolute;
+      top: -8px;
+      right: 4px;
+      background: #c084fc;
+      color: #140e24;
+      font-size: 9.5px;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1.5px solid #140e24;
+      z-index: 3;
+    }
+    body.lang-en .inv-item.is-synth::after {
+      content: '⚗️ FUSE';
+    }
+    .item-card.is-locked-shop {
+      border: 3px solid #38bdf8 !important;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.65), inset 0 0 12px rgba(253, 224, 71, 0.2) !important;
+    }
+
+    /* Cat Character Select Highlight */
+    .cat-card {
+      position: relative;
+      transition: transform 0.14s ease, opacity 0.16s ease, box-shadow 0.16s ease;
+    }
+    .cat-card.selected {
+      border: 3px solid #fde047 !important;
+      background: linear-gradient(90deg, rgba(250, 204, 21, 0.28), #24193d) !important;
+      box-shadow: 0 0 20px rgba(253, 224, 71, 0.65), inset 0 0 14px rgba(250, 204, 21, 0.22) !important;
+      transform: scale(1.025);
+      animation: pickPop 0.22s ease-out;
+    }
+    #catSelectGrid:has(.selected) .cat-card:not(.selected) {
+      opacity: 0.72;
+    }
+
+    /* Lottery Ticket Active Tier Highlight */
+    .lottery-tier-btn.active-ticket {
+      border: 3px solid #fde047 !important;
+      background: linear-gradient(180deg, #5b21b6, #31105e) !important;
+      box-shadow: 0 0 16px rgba(253, 224, 71, 0.75) !important;
+      transform: translateY(-2px) scale(1.04);
+    }
+
   </style>
 </head>
 <body>
@@ -6500,7 +6637,8 @@
         const refund = Math.floor(item.price * 0.5);
         const inSynth = state.synthSlots.includes(item.uid);
         const card = document.createElement('div');
-        card.className = `inv-item rarity-${item.rarity}`;
+        const _isForging = state.forgeTargetUid === item.uid;
+        card.className = `inv-item rarity-${item.rarity}${_isForging ? ' is-forging' : ''}${inSynth ? ' is-synth' : ''}`;
         card.innerHTML = `
           <div class="item-head">
             <canvas width="24" height="24" class="inv-cv" style="width:24px;height:24px;"></canvas>
@@ -7813,6 +7951,7 @@
   }
 
   function startLotteryTicket(price) {
+    document.querySelectorAll('.lottery-tier-btn').forEach(b => b.classList.toggle('active-ticket', Number(b.getAttribute('data-lotto-price')) === price));
     if (state.gold < price) {
       showToast('골드가 부족해요!');
       return;
